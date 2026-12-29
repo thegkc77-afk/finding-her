@@ -1,5 +1,6 @@
 import React from 'react';
 import { Bouquet } from '../bouquet/Bouquet';
+import heroPhoto from '../photos/bouquets/gift.jpg';
 import { FLOWERS, FOLIAGE, HERO_STEMS, PAPERS, RIBBONS, byId } from '../bouquet/catalog';
 import { FlowerHead } from '../bouquet/Flower';
 import { Wordmark } from '../brand/Wordmark';
@@ -84,20 +85,10 @@ function HeroStage() {
     }, [dragging]);
 
     return (
-        <div
-            className={`fh-stage${dragging ? ' is-dragging' : ''}`}
-            onPointerDown={down}
-            onPointerMove={move}
-            onPointerUp={up}
-            onPointerCancel={up}
-            onPointerLeave={up}
-        >
-            <div className="fh-stage-turn" style={{ transform: `perspective(1500px) rotateY(${turn}deg)` }}>
-                <div className="fh-stage-sway">
-                    <Bouquet stems={HERO_STEMS} paper="ivory" ribbon="ruby" animate className="fh-bouquet" />
-                </div>
+        <div className="fh-stage is-photo">
+            <div className="fh-stage-sway">
+                <img src={heroPhoto} alt="A bouquet of deep red roses" className="fh-hero-photo" />
             </div>
-            <span className="fh-stage-hint">{dragging ? 'Turning' : 'Drag to turn'}</span>
             <div className="fh-toast">
                 <span className="fh-toast-dot" />
                 <span>
