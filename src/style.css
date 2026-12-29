@@ -1183,3 +1183,22 @@ body {
     background-image: none !important;
     color: #2a1a1e;
 }
+
+/* occasion tiles: the photograph carries the tile */
+.fh-occasion { align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.fh-occasion-art {
+    width: 104px; height: auto; min-height: 104px; align-self: stretch;
+    border-radius: 0; flex: none;
+}
+.fh-occasion-art img { border-radius: 0; }
+.fh-occasion-text { padding: 16px 14px; justify-content: center; }
+.fh-occasion-arrow { align-self: center; padding-right: 14px; margin-left: 0; }
+@media (min-width: 900px) {
+    .fh-occasion-art { width: 132px; min-height: 118px; }
+}
+@media (max-width: 600px) {
+    .fh-occasion-art { width: 84px; min-height: 84px; }
+}
+
+/* no dark band behind the builder header */
+.bq-app > header, .bq-header { background: transparent; }
