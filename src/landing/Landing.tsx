@@ -200,8 +200,7 @@ export function Landing() {
                     </div>
                     <div className="fh-hero-card">
                         <p className="fh-lead fh-lead-bold">
-                            Choose the stems, wrap them in paper, write the note. Finding Her folds the whole bouquet
-                            into a single link. She taps it, the envelope opens on a real bouquet, and a few of the blooms
+                            Pick a real bouquet, write the note. Finding Her folds it into a single link. She taps it, the envelope opens on a real bouquet, and a few of the blooms
                             are carrying lines from your letter.
                         </p>
                         <div className="fh-actions fh-actions-bold">
