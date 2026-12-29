@@ -140,7 +140,6 @@ export function Gift({
                         <span className="fh-envelope-name">{bouquet.from ? `from ${bouquet.from}` : copy.waiting}</span>
                         <span className="fh-envelope-hint">{copy.open}</span>
                     </button>
-                    <p className="fh-seal-note">{copy.waiting}</p>
                 </div>
             ) : null}
 
