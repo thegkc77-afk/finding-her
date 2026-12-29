@@ -44,7 +44,7 @@ const FAQ = [
     },
     {
         q: 'What does she see first?',
-        a: 'An envelope with her name on it. She taps it, the flowers bloom one by one, and your letter is underneath with your name at the end.',
+        a: 'An envelope with her name on it. She taps it, the bouquet opens, and a few of the blooms are carrying lines from your letter.',
     },
     {
         q: 'Is any of it stored?',
@@ -201,8 +201,8 @@ export function Landing() {
                     <div className="fh-hero-card">
                         <p className="fh-lead fh-lead-bold">
                             Choose the stems, wrap them in paper, write the note. Finding Her folds the whole bouquet
-                            into a single link: she taps it, an envelope opens, the flowers bloom one by one, and your
-                            letter is underneath.
+                            into a single link. She taps it, the envelope opens on a real bouquet, and a few of the blooms
+                            are carrying lines from your letter.
                         </p>
                         <div className="fh-actions fh-actions-bold">
                             <Link to="/create" className="fh-btn fh-btn-plum fh-btn-lg">
