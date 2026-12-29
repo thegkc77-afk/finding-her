@@ -14,9 +14,9 @@ anyway, so the source of every file is on record.
 | `src/photos/arr/congrats.jpg` | Pexels photo 30159419, https://www.pexels.com/photo/30159419/ | Pexels licence | 30 Dec 2026 |
 | `src/photos/arr/friend.jpg` | Pexels photo 14338854, https://www.pexels.com/photo/14338854/ | Pexels licence | 30 Dec 2026 |
 | `src/photos/arr/newyear.jpg` | Pexels photo 9766999, https://www.pexels.com/photo/9766999/ | Pexels licence | 30 Dec 2026 |
-| `src/photos/bouquets/gift.jpg` | Unsplash, red rose bouquet (downloaded 29 Dec 2026; original photographer not recorded before the working folder was lost) | Unsplash licence: free for commercial use, no attribution required | 29 Dec 2026 |
 
-Each `arr/*.jpg` is a 1080x1350 crop of the source photograph, made for this site.
+Each `arr/*.jpg` is a 1080x1350 crop of the source photograph, made for this site. `love.jpg`
+serves both the landing hero and the default gift bouquet.
 
 ## Not images
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import giftPhoto from '../photos/bouquets/gift.jpg';
+import giftPhoto from '../photos/arr/love.jpg';
 import { byArrangement } from '../bouquet/arrangements';
 import type { Bouquet as BouquetData } from '../lib/payload';
 import { Wordmark } from '../brand/Wordmark';

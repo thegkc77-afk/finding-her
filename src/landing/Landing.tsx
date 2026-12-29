@@ -1,6 +1,6 @@
 import React from 'react';
 import { Bouquet } from '../bouquet/Bouquet';
-import heroPhoto from '../photos/bouquets/gift.jpg';
+import heroPhoto from '../photos/arr/love.jpg';
 import { FLOWERS, FOLIAGE, HERO_STEMS, PAPERS, RIBBONS, byId } from '../bouquet/catalog';
 import { FlowerHead } from '../bouquet/Flower';
 import { Wordmark } from '../brand/Wordmark';
