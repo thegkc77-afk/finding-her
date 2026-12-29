@@ -1105,3 +1105,234 @@ body {
     .fh-btn-link { width: 100%; justify-content: center; }
     .fh-facts-bold { margin-top: 14px; font-size: 11.5px; gap: 16px; }
 }
+
+/* ============================================================
+   ROMANTIC PASS — warm wine ground, rose, candlelight, petals
+   ============================================================ */
+body {
+    background-color: #1c0710;
+    background-image: radial-gradient(130% 90% at 50% -10%, #45182a 0%, #2a0d18 44%, #170610 100%);
+    color: #fdf5ec;
+}
+
+.fh {
+    --fh-ground: #1c0710;
+    --fh-ground-2: #2a0d16;
+    --fh-ground-3: #3a1220;
+    --fh-surface: #33101c;
+    --fh-cream: #fdf5ec;
+    --fh-cream-2: #f8e8dd;
+    --fh-forest: #e3a6ac;
+    --fh-forest-deep: #6f2237;
+    --fh-terracotta: #c9697e;
+    --fh-terracotta-deep: #a84a60;
+    --fh-punch: #d99a7d;
+    --fh-clay: rgba(253, 245, 236, 0.17);
+    --fh-ink: #fdf5ec;
+    --fh-ink-2: rgba(253, 245, 236, 0.88);
+    --fh-ink-3: rgba(253, 245, 236, 0.66);
+    background: transparent;
+    color: var(--fh-ink);
+}
+
+/* nav */
+.fh-nav { background: rgba(28, 7, 16, 0.84); border-bottom: 1px solid rgba(253, 245, 236, 0.14); }
+.fh-nav .bq-brand-name, .fh-brand { color: #fdf5ec; }
+.fh-nav .bq-brand-mark { color: #e3a6ac; }
+.fh-nav-links a { color: rgba(253, 245, 236, 0.84); }
+.fh-nav-links a:hover { color: #fff; }
+
+/* buttons */
+.fh-btn-primary { background: #c9697e; color: #fff6f2; box-shadow: 0 14px 30px -14px rgba(201, 105, 126, 0.8); }
+.fh-btn-primary:hover { background: #b2586d; }
+.fh-btn-ghost { color: #fdf5ec; border-color: rgba(253, 245, 236, 0.32); }
+.fh-btn-ghost:hover { background: rgba(253, 245, 236, 0.1); border-color: rgba(253, 245, 236, 0.55); }
+.fh-btn-cream { background: #fdf5ec; color: #6f2237; }
+
+/* hero: candlelight on wine */
+.fh-hero-scene::before {
+    background: radial-gradient(120% 92% at 64% 16%, #6d2436 0%, #47161f 38%, #2a0c16 70%, #180610 100%);
+}
+.fh-hero-halo {
+    background: radial-gradient(
+        circle,
+        rgba(255, 224, 194, 0.46) 0%,
+        rgba(242, 176, 158, 0.26) 32%,
+        rgba(201, 105, 126, 0.12) 54%,
+        rgba(24, 6, 16, 0) 74%
+    );
+    filter: blur(10px);
+}
+.fh-hero-vignette {
+    background:
+        radial-gradient(130% 100% at 44% 44%, rgba(0, 0, 0, 0) 40%, rgba(20, 5, 12, 0.6) 100%),
+        linear-gradient(180deg, rgba(20, 5, 12, 0.5) 0%, rgba(20, 5, 12, 0) 24%, rgba(20, 5, 12, 0.45) 100%);
+}
+.fh-hero-grain { opacity: 0.34; mix-blend-mode: soft-light; }
+.fh-hero-bold .fh-eyebrow { color: #f0b6a4; }
+.fh-h1-bold { color: #fff7f0; text-shadow: 0 26px 70px rgba(40, 6, 18, 0.7); }
+.fh-hero-card {
+    border-color: rgba(253, 245, 236, 0.18);
+    background: rgba(40, 10, 20, 0.52);
+    box-shadow: 0 34px 70px -44px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 240, 230, 0.12);
+}
+.fh-lead-bold { color: rgba(255, 245, 238, 0.9); }
+.fh-facts-bold { color: rgba(255, 245, 238, 0.62); }
+.fh-facts-bold li::before { background: #e3a6ac; }
+.fh-btn-ivory { background: #fdf1e6; color: #55182a; box-shadow: 0 22px 46px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.55) inset, 0 0 60px -12px rgba(255, 208, 176, 0.5); }
+.fh-btn-ivory:hover { background: #fff8f0; }
+.fh-btn-link { color: #f7dfd4; border-bottom-color: rgba(247, 223, 212, 0.45); }
+
+/* petals */
+.fh-petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fh-petal {
+    position: absolute;
+    top: -8%;
+    border-radius: 62% 38% 58% 42% / 58% 62% 38% 42%;
+    background: radial-gradient(120% 120% at 32% 28%, #ffd9d2 0%, #eaa3a6 52%, #c36d7d 100%);
+    box-shadow: 0 0 12px rgba(255, 200, 190, 0.25);
+    animation-name: fhPetalFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+}
+@keyframes fhPetalFall {
+    0% { transform: translate3d(0, -12%, 0) rotate(0deg); }
+    50% { transform: translate3d(var(--drift, 30px), calc(var(--fall, 800px) / 2), 0) rotate(170deg); }
+    100% { transform: translate3d(calc(var(--drift, 30px) * -0.6), var(--fall, 800px), 0) rotate(330deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fh-petal { animation: none; opacity: 0; }
+}
+
+/* band */
+.fh-band { border-top: 1px solid rgba(253, 245, 236, 0.13); border-bottom: 1px solid rgba(253, 245, 236, 0.13); background: rgba(58, 18, 32, 0.6); }
+.fh-band-inner { color: rgba(253, 245, 236, 0.74); }
+
+/* dark sections */
+.fh-section { color: var(--fh-ink); }
+.fh-eyebrow { color: #e08a92; }
+.fh-h2 { color: #fff7f0; }
+.fh-section-sub { color: rgba(255, 245, 238, 0.78); }
+.fh-h3 { color: #fff7f0; }
+.fh-body { color: rgba(255, 245, 238, 0.78); }
+.fh-step { border-color: rgba(253, 245, 236, 0.16); }
+.fh-step-num { color: #e08a92; }
+
+/* cream sections */
+.fh-section-light { background: #fdf5ec; color: #38131f; }
+.fh-section-light .fh-eyebrow { color: #b2586d; }
+.fh-section-light .fh-h2, .fh-section-light .fh-h3 { color: #38131f; }
+.fh-section-light .fh-section-sub, .fh-section-light .fh-body { color: rgba(56, 19, 31, 0.8); }
+.fh-section-light .fh-step { border-color: rgba(56, 19, 31, 0.14); }
+.fh-section-light .fh-step-num { color: #b2586d; }
+
+/* occasion + example cards */
+.fh-occasion, .fh-example {
+    background: rgba(58, 18, 32, 0.72);
+    border-color: rgba(253, 245, 236, 0.15);
+}
+.fh-occasion:hover, .fh-example:hover { border-color: rgba(224, 138, 146, 0.55); box-shadow: 0 30px 56px -34px rgba(40, 6, 18, 0.9); }
+.fh-occasion-label, .fh-occasion .fh-h3 { color: #fff7f0; }
+.fh-occasion-note { color: rgba(255, 245, 238, 0.72); }
+.fh-occasion-arrow { color: #e3a6ac; }
+.fh-example-art { background: radial-gradient(76% 66% at 50% 20%, #5c2033 0%, #3a1220 62%, #260b15 100%); border-bottom: 1px solid rgba(253, 245, 236, 0.14); }
+.fh-example-tag { color: #e08a92; }
+.fh-example-for { color: #fff7f0; }
+.fh-example-blurb { color: rgba(255, 245, 238, 0.76); }
+.fh-example-open { color: #e3a6ac; }
+.fh-section-light .fh-occasion, .fh-section-light .fh-example { background: #fffaf3; border-color: rgba(56, 19, 31, 0.12); }
+.fh-section-light .fh-occasion-label { color: #38131f; }
+.fh-section-light .fh-occasion-note { color: rgba(56, 19, 31, 0.72); }
+
+/* faq */
+.fh-faq, .fh-faq-item { border-color: rgba(253, 245, 236, 0.16); }
+.fh-faq-q { color: #fff7f0; }
+.fh-faq-a { color: rgba(255, 245, 238, 0.78); }
+.fh-section-light .fh-faq, .fh-section-light .fh-faq-item { border-color: rgba(56, 19, 31, 0.14); }
+.fh-section-light .fh-faq-q { color: #38131f; }
+.fh-section-light .fh-faq-a { color: rgba(56, 19, 31, 0.78); }
+
+/* close + footer */
+.fh-close-card { background: linear-gradient(160deg, #b2586d 0%, #7d2740 58%, #59172a 100%); }
+.fh-close-sub { color: rgba(255, 246, 240, 0.86); }
+.fh-close-card .fh-eyebrow { color: rgba(255, 226, 210, 0.9); }
+.fh-foot { color: rgba(255, 245, 238, 0.8); }
+.fh-foot .bq-brand-name { color: #fdf5ec; }
+.fh-foot .bq-brand-mark { color: #e3a6ac; }
+.fh-foot-line, .fh-foot-col a { color: rgba(255, 245, 238, 0.7); }
+.fh-foot-col a:hover { color: #fff; }
+.fh-foot-head { color: rgba(255, 245, 238, 0.55); }
+.fh-foot-base { color: rgba(255, 245, 238, 0.5); }
+
+/* New Year: warm midnight with gold */
+.fh-ny-panel {
+    border-color: rgba(224, 189, 118, 0.3);
+    background: radial-gradient(120% 100% at 10% 0%, #4a2130 0%, #2b1019 52%, #1a0811 100%);
+    box-shadow: 0 46px 90px -56px rgba(20, 4, 12, 0.95), inset 0 1px 0 rgba(240, 223, 174, 0.14);
+}
+.bq-gift--ny {
+    background: radial-gradient(120% 80% at 50% -10%, #40202c 0%, #280f19 48%, #180710 100%);
+    border-color: rgba(217, 180, 99, 0.26);
+}
+.bq-gift--ny .bq-sealed-inner {
+    background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 3px),
+        linear-gradient(158deg, #4a2632 0%, #2e111c 62%, #1c0811 100%);
+    box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(224, 189, 118, 0.34);
+}
+.bq-gift--ny .bq-sealed-flap { background: linear-gradient(180deg, #55303c 0%, #371722 100%); }
+
+/* builder: warm cream sheet on the wine ground */
+.bq-app {
+    background: #fdf5ec;
+    box-shadow: 0 50px 90px -50px rgba(20, 4, 12, 0.9), inset 0 0 0 1px rgba(255, 244, 236, 0.6);
+}
+.bq-app .bq-title { color: #38131f; }
+.bq-app .bq-sub { color: rgba(56, 19, 31, 0.8); }
+
+/* gift page on the wine ground */
+.bq-gift { color: #fdf5ec; }
+.bq-gift-for { color: #fdf5ec; }
+.bq-gift-from { color: rgba(253, 245, 236, 0.74); }
+.bq-gift .bq-lang,
+.bq-gift .bq-mini-btn,
+.bq-gift .bq-skip {
+    background: rgba(253, 245, 236, 0.1);
+    border: 1px solid rgba(253, 245, 236, 0.28);
+    color: #fdf5ec;
+}
+.bq-gift .bq-mini-btn:hover, .bq-gift .bq-skip:hover { background: rgba(253, 245, 236, 0.18); }
+.bq-gift-foot .bq-brand-name { color: #fdf5ec; }
+.bq-gift-foot .bq-brand-mark { color: #e3a6ac; }
+.bq-gift .bq-letter { box-shadow: 0 20px 44px -24px rgba(20, 4, 12, 0.85); }
+.bq-gift .bq-letter-text, .bq-gift .bq-letter-sign { color: #3b1b24; }
+
+/* builder internals: rose instead of terracotta */
+.bq-app {
+    --bq-ruby: #c9697e;
+    --bq-forest: #8d3a4e;
+    --bq-ink: #2b141d;
+    --bq-ink-2: rgba(43, 20, 29, 0.7);
+    --bq-ink-3: rgba(43, 20, 29, 0.48);
+    --bq-rule: #eddbd2;
+}
+
+/* builder page is not inside .fh, so the warm tokens have to travel with it */
+.bq-app {
+    --fh-forest: #8d3a4e;
+    --fh-ink: #2b141d;
+    --fh-ink-2: rgba(43, 20, 29, 0.72);
+    --fh-ink-3: rgba(43, 20, 29, 0.5);
+    --fh-clay: rgba(43, 20, 29, 0.14);
+    --fh-cream: #fdf5ec;
+    --fh-paper: #fffdf9;
+}
+.bq-app .bq-tabs { background: #fffdf9; box-shadow: inset 0 0 0 1px rgba(43, 20, 29, 0.14); }
+.bq-app .bq-tab.is-on { background: #8d3a4e; color: #fff6f1; }
+.bq-app .bq-chip-art { background: #fffdf9; box-shadow: inset 0 0 0 1px rgba(43, 20, 29, 0.12); }
+.bq-app .bq-chip-label { color: rgba(43, 20, 29, 0.74); }
+.bq-app .bq-stage {
+    background: radial-gradient(78% 62% at 50% 16%, #fffdf7 0%, #fbf0e4 46%, #f4e4d5 100%);
+    border-color: rgba(43, 20, 29, 0.12);
+}

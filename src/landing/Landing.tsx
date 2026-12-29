@@ -7,6 +7,7 @@ import { Link } from '../lib/router';
 import { SAMPLES, sampleHref } from './samples';
 import { OCCASIONS } from './occasions';
 import { NewYearSection } from './NewYear';
+import { Petals } from './Petals';
 
 const STEPS = [
     {
@@ -87,7 +88,7 @@ function HeroStage() {
         >
             <div className="fh-stage-turn" style={{ transform: `perspective(1500px) rotateY(${turn}deg)` }}>
                 <div className="fh-stage-sway">
-                    <Bouquet stems={HERO_STEMS} paper="blush" ribbon="ruby" animate className="fh-bouquet" />
+                    <Bouquet stems={HERO_STEMS} paper="ivory" ribbon="ruby" animate className="fh-bouquet" />
                 </div>
             </div>
             <span className="fh-stage-hint">{dragging ? 'Turning' : 'Drag to turn'}</span>
@@ -146,6 +147,7 @@ export function Landing() {
                     <span className="fh-hero-halo" />
                     <span className="fh-hero-vignette" />
                     <span className="fh-hero-grain" />
+                    <Petals />
                 </div>
                 <div className="fh-wrap fh-hero-bold-grid">
                     <div className="fh-hero-title-plane">
