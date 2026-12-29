@@ -41,6 +41,33 @@ The standing test for any screen, before it ships:
 
 This bar outranks speed. If a screen cannot be made to this standard in the time available, ship fewer screens and say what is unfinished rather than shipping a plain one.
 
+## 0.2 The recipient experience is the product
+
+The single most important screen in this project is the one the recipient opens. Everything else exists to produce it. The bar: she should screenshot it and send it to someone.
+
+The flow, in order (from the reference the owner sent on 30 Dec):
+
+1. **The landing moment.** Cream page. `FOR <HER NAME>` in small caps, then a big serif line: "Someone made something for you." Below it, a wax-sealed cream envelope lying on the paper, with "Tap to open" under it. A thin top bar carries a small round close button, a pill button, and a sound toggle. Keep a slot in that top bar for a future price/CTA pill: **leave it empty and build no price, no checkout, no payment — free end to end.**
+2. **Tap to open.** The page becomes the bouquet itself: a photograph of a real arrangement — blooms, gypsophila, eucalyptus, kraft paper, a satin ribbon bow — on a cream ground with petals drifting down.
+3. **Tap a flower.** Individual blooms carry separate short messages from the sender, revealed on tap. Script line above: "Tap a flower — some of them have something to say." A row of small progress dashes shows how many she has found. A quiet "I've seen enough — continue" sits under the bouquet.
+4. **One more thing.** A near-empty page: "One more thing…", then "Keep this bouquet. Come back whenever you need a little reminder." and a pill: "Send something back".
+5. **Sound.** A toggle in the top bar, on the gift page and the builder: music and small sounds on open and on each flower tap. Default off until she taps, never autoplay-blasted.
+
+Data implication: a gift is no longer one note. Each placed bloom can carry an optional short message (a line or two), plus the main note. The payload has to hold a list of `{flowerIndex, text}` and stay inside the link length limit — so per-flower messages are short, and the photo stays a small thumbnail. If the payload overflows, drop per-flower messages before dropping the main note.
+
+## 0.3 The builder (structure to match)
+
+Desktop is a real two-column layout, not a stretched phone column: **preview sticky on the left** in a soft blush panel with a summary line above it ("Your bouquet · 11 stems · Blush wrap"); **the picker in the right column**.
+
+Picker, top to bottom:
+- Preset chips: Surprise me, then occasion presets (New Year, Minimalist, Romance/Valentine's, Birthday, Thank you, Sorry).
+- Flower grid: photographic blooms, per-flower count badges, a minus badge on picked ones, and a counter line ("11 / 11 flowers — tap a flower to swap").
+- Wrap, then Greens (with a **Mix** option and a minus), then Ribbon and a row of colour swatches.
+- **No credits, no premium tier, no paywall.** Ignore that part of the reference entirely.
+- The card step already exists and is structurally right: The card, FOR / FROM, the note with a character counter, Add a photo, The link. Keep it.
+
+Props rule: the blooms are photographic, so the wrap and ribbon must be photographic or photographic-grade. A drawn prop under a photographed bloom breaks the illusion. The reference bouquet is kraft paper with a satin bow — build that. A vase is only acceptable if a photographic vase can be composited to the same standard; otherwise drop the vase and keep the wrap.
+
 ## 1. What it is and who it is for
 
 Finding Her is a free, no-signup bouquet builder and gifting page, in the visual class of premium florist sites (dmplease.com, bouquetlink.com, mybouquet.io were the reference brief). The audience is one person sending to one person: a boyfriend building a bouquet for his girlfriend, a friend saying sorry, someone saying thank you. It is romantic and warm, not corporate and not cute.
