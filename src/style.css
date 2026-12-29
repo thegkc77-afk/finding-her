@@ -965,10 +965,11 @@ body {
 }
 .fh-photo-wrap {
     position: relative; border-radius: 20px; overflow: hidden;
+    flex: 0 0 auto; align-self: stretch;
     box-shadow: 0 34px 64px -42px rgba(74, 30, 44, 0.7);
     animation: fhRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.fh-photo { display: block; width: 100%; height: auto; }
+.fh-photo { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: cover; }
 .fh-spot {
     position: absolute; transform: translate(-50%, -50%);
     width: 46px; height: 46px; border: 0; padding: 0; background: transparent;
