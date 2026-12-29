@@ -26,6 +26,21 @@ That framing decides the rest of this document:
 - The craft bar is "it needs no asking — it blows people away": the flowers have to look real, the note has to feel handwritten for them, and the opening has to feel like unwrapping something.
 - Free, no signup, no price, no checkout — a gift link cannot ask the person receiving it for anything.
 
+## 0.1 The UI bar
+
+**The interface is the product.** Every screen is judged as design work, not as a template with content poured in: a different level of UI, the kind that makes someone stop and look before they read a word.
+
+The standing test for any screen, before it ships:
+
+1. **Would a stranger screenshot it?** If the hero, the builder stage or the opened gift does not look good enough to screenshot, it is not done.
+2. **Does it have one clear focal point,** with everything else deliberately quieter? Type, colour, space and motion all point at the same thing.
+3. **Does it feel made by hand for this moment,** not assembled from a kit? Custom detail (the note, the wrap, the seal, the caption handwriting) beats another card grid.
+4. **Is every state designed?** Empty, half-built, complete, opening, opened, error, and the phone at 390px. No default browser controls, no unstyled fallback, no "it works but looks unfinished".
+5. **Does the motion carry the feeling** at the timings in section 4, and stop for anyone who asked it to?
+6. **Nothing on screen is filler.** No placeholder copy, no lorem, no decorative element that means nothing.
+
+This bar outranks speed. If a screen cannot be made to this standard in the time available, ship fewer screens and say what is unfinished rather than shipping a plain one.
+
 ## 1. What it is and who it is for
 
 Finding Her is a free, no-signup bouquet builder and gifting page, in the visual class of premium florist sites (dmplease.com, bouquetlink.com, mybouquet.io were the reference brief). The audience is one person sending to one person: a boyfriend building a bouquet for his girlfriend, a friend saying sorry, someone saying thank you. It is romantic and warm, not corporate and not cute.
