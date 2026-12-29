@@ -1,0 +1,153 @@
+import type { Stem } from '../lib/payload';
+
+export type Occasion = {
+    id: string;
+    label: string;
+    note: string;
+    icon: string;
+    paper: string;
+    ribbon: string;
+    stems: Stem[];
+};
+
+const stems = (rows: [string, number, number, number, number][]): Stem[] =>
+    rows.map(([f, x, y, r, s]) => ({ f, x, y, r, s }));
+
+export const OCCASIONS: Occasion[] = [
+    {
+        id: 'romance',
+        label: 'Romance',
+        note: 'Roses, peonies, a little lavender',
+        icon: 'rose',
+        paper: 'blush',
+        ribbon: 'ruby',
+        stems: stems([
+            ['ruscus', 96, 150, -34, 1.1],
+            ['eucalyptus', 204, 148, 34, 1.1],
+            ['lavender', 122, 116, -14, 1],
+            ['peony', 182, 112, 14, 1.05],
+            ['rose', 150, 96, 0, 1.15],
+            ['camellia', 150, 140, 4, 0.9],
+        ]),
+    },
+    {
+        id: 'birthday',
+        label: 'Birthday',
+        note: 'Sunflowers and marigold, all light',
+        icon: 'sunflower',
+        paper: 'honey',
+        ribbon: 'gold',
+        stems: stems([
+            ['palm', 92, 152, -38, 1.1],
+            ['fern', 206, 150, 36, 1.1],
+            ['marigold', 118, 118, -12, 1],
+            ['cosmos', 182, 116, 12, 1],
+            ['sunflower', 150, 98, 0, 1.15],
+            ['daisy', 150, 142, 0, 0.95],
+        ]),
+    },
+    {
+        id: 'missing-you',
+        label: 'Missing you',
+        note: 'Cherry blossom and camellia',
+        icon: 'sakura',
+        paper: 'rosewater',
+        ribbon: 'blush',
+        stems: stems([
+            ['ivy', 98, 148, -32, 1.1],
+            ['silver', 202, 146, 32, 1.1],
+            ['sakura', 120, 116, -14, 1.05],
+            ['camellia', 180, 114, 14, 1.05],
+            ['gardenia', 150, 98, 0, 1.1],
+            ['babysbreath', 150, 142, 0, 0.95],
+        ]),
+    },
+    {
+        id: 'apology',
+        label: 'Sorry',
+        note: 'Anemone, cream paper, no fuss',
+        icon: 'anemone',
+        paper: 'cream',
+        ribbon: 'ruby',
+        stems: stems([
+            ['ruscus', 100, 150, -30, 1.1],
+            ['eucalyptus', 200, 148, 30, 1.1],
+            ['anemone', 124, 114, -12, 1],
+            ['rose', 178, 110, 12, 1.05],
+            ['iris', 150, 96, 0, 1.1],
+        ]),
+    },
+    {
+        id: 'thank-you',
+        label: 'Thank you',
+        note: 'Hydrangea, sage wrap, quiet',
+        icon: 'hydrangea',
+        paper: 'sage',
+        ribbon: 'sage',
+        stems: stems([
+            ['olive', 96, 150, -34, 1.15],
+            ['ruscus', 204, 148, 34, 1.15],
+            ['hydrangea', 118, 116, -14, 1.05],
+            ['camellia', 182, 114, 14, 1.05],
+            ['gardenia', 150, 98, 0, 1.1],
+        ]),
+    },
+    {
+        id: 'congrats',
+        label: 'Congratulations',
+        note: 'Dahlia and gold ribbon',
+        icon: 'dahlia',
+        paper: 'ivory',
+        ribbon: 'gold',
+        stems: stems([
+            ['palm', 94, 152, -36, 1.15],
+            ['ivy', 206, 150, 36, 1.15],
+            ['dahlia', 120, 116, -14, 1.05],
+            ['cosmos', 182, 112, 14, 1.05],
+            ['daisy', 150, 98, 0, 1.1],
+            ['wheat', 150, 144, 0, 0.95],
+        ]),
+    },
+    {
+        id: 'get-well',
+        label: 'Get well soon',
+        note: 'Soft whites, nothing loud',
+        icon: 'gardenia',
+        paper: 'ivory',
+        ribbon: 'champagne',
+        stems: stems([
+            ['eucalyptus', 100, 150, -30, 1.1],
+            ['babysbreath', 200, 148, 30, 1.1],
+            ['gardenia', 122, 114, -12, 1.05],
+            ['lily', 180, 112, 12, 1.05],
+            ['camellia', 150, 96, 0, 1.1],
+        ]),
+    },
+    {
+        id: 'just-because',
+        label: 'Just because',
+        note: 'Cornflower and cosmos, unplanned',
+        icon: 'cosmos',
+        paper: 'sky',
+        ribbon: 'terracotta',
+        stems: stems([
+            ['fern', 98, 150, -34, 1.1],
+            ['olive', 202, 148, 34, 1.1],
+            ['cornflower', 120, 116, -14, 1],
+            ['cosmos', 182, 114, 14, 1],
+            ['poppy', 150, 98, 0, 1.1],
+        ]),
+    },
+];
+
+export function occasionById(id: string | null | undefined): Occasion | undefined {
+    if (!id) return undefined;
+    return OCCASIONS.find((occasion) => occasion.id === id);
+}
+
+/** The occasion in the address, if the link into the builder carried one. */
+export function occasionFromHash(): Occasion | undefined {
+    if (typeof window === 'undefined' || !window.location) return undefined;
+    const match = /[?&]o=([a-z-]+)/.exec(window.location.hash || '');
+    return match ? occasionById(match[1]) : undefined;
+}

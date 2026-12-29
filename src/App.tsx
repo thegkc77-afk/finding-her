@@ -5,6 +5,7 @@ import { Landing } from './landing/Landing';
 import { Link, useRoute } from './lib/router';
 import { decode } from './lib/payload';
 import { Wordmark } from './brand/Wordmark';
+import { SiteHeader } from './brand/SiteHeader';
 
 function Lost() {
     return (
@@ -39,6 +40,13 @@ export function App() {
         if (!bouquet || bouquet.stems.length === 0) return <Lost />;
         return <Gift bouquet={bouquet} />;
     }
-    if (route.kind === 'create') return <Builder />;
+    if (route.kind === 'create') {
+        return (
+            <>
+                <SiteHeader />
+                <Builder />
+            </>
+        );
+    }
     return <Landing />;
 }

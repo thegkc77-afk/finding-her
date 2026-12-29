@@ -13,26 +13,42 @@
     font-display: swap;
 }
 
+:root {
+    --ds-font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --ds-font-text: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --fh-cream: #faf8f5;
+    --fh-cream-2: #f4efe7;
+    --fh-forest: #4a6b53;
+    --fh-forest-deep: #2f4436;
+    --fh-terracotta: #c86d51;
+    --fh-terracotta-deep: #b25c42;
+    --fh-clay: #e6dfd5;
+    --fh-ink: #1f2421;
+    --fh-ink-2: rgba(31, 36, 33, 0.66);
+    --fh-ink-3: rgba(31, 36, 33, 0.44);
+    --fh-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --fh-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
 html, body, #root { margin: 0; min-height: 100%; }
 
 body {
-    background-color: #f5ebd9;
-    background-image:
-        repeating-linear-gradient(0deg, rgba(120, 95, 70, 0.045) 0 1px, transparent 1px 3px),
-        repeating-linear-gradient(90deg, rgba(120, 95, 70, 0.045) 0 1px, transparent 1px 3px),
-        radial-gradient(120% 80% at 50% 0%, #fbf4e6 0%, #f2e5cf 55%, #ecdfc6 100%);
-    color: var(--bq-ink);
+    background-color: var(--fh-cream);
+    background-image: radial-gradient(120% 70% at 50% 0%, #fffdf9 0%, #faf8f5 46%, #f3ece1 100%);
+    color: var(--fh-ink);
+    font-family: var(--fh-sans);
     -webkit-font-smoothing: antialiased;
 }
 
 .bq-app, .bq-gift, .bq-home {
-    --bq-ink: #4d3533;
-    --bq-ink-2: rgba(77, 53, 51, 0.68);
-    --bq-ink-3: rgba(77, 53, 51, 0.44);
-    --bq-rule: rgba(77, 53, 51, 0.13);
-    --bq-card: #fffdf7;
-    --bq-ruby: #a83244;
-    font-family: var(--ds-font-text, "Helvetica Neue", Arial, sans-serif);
+    --bq-ink: #1f2421;
+    --bq-ink-2: rgba(31, 36, 33, 0.68);
+    --bq-ink-3: rgba(31, 36, 33, 0.45);
+    --bq-rule: #e6dfd5;
+    --bq-card: #fffdf9;
+    --bq-ruby: #c86d51;
+    --bq-forest: #4a6b53;
+    font-family: var(--fh-sans);
     color: var(--bq-ink);
     max-width: 560px;
     margin: 0 auto;

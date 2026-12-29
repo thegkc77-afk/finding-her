@@ -4,6 +4,7 @@ import { Bouquet } from '../bouquet/Bouquet';
 import { FLOWERS, FOLIAGE, PAPERS, RIBBONS, STARTER, byId } from '../bouquet/catalog';
 import { FlowerHead } from '../bouquet/Flower';
 import { LIMITS, giftUrl } from '../lib/payload';
+import { occasionFromHash } from '../landing/occasions';
 import type { Bouquet as BouquetData, Stem } from '../lib/payload';
 import { preparePhoto } from '../lib/photo';
 import { Gift } from '../gift/Gift';
@@ -54,9 +55,10 @@ function MiniFlower({ id }: { id: string }) {
 }
 
 export function Builder() {
-    const [stems, setStems] = React.useState<Stem[]>(STARTER);
-    const [paper, setPaper] = React.useState('cream');
-    const [ribbon, setRibbon] = React.useState('ruby');
+    const preset = React.useMemo(() => occasionFromHash(), []);
+    const [stems, setStems] = React.useState<Stem[]>(preset ? preset.stems : STARTER);
+    const [paper, setPaper] = React.useState(preset ? preset.paper : 'cream');
+    const [ribbon, setRibbon] = React.useState(preset ? preset.ribbon : 'ruby');
     const [to, setTo] = React.useState('');
     const [from, setFrom] = React.useState('');
     const [msg, setMsg] = React.useState('');
@@ -151,9 +153,6 @@ export function Builder() {
     return (
         <div className="bq-app">
             <header className="bq-header">
-                <Link to="/" className="bq-back">
-                    <Wordmark />
-                </Link>
                 <h1 className="bq-title">Make one. Send it as a link.</h1>
                 <p className="bq-sub">
                     Pick the flowers, wrap them, write the note. She taps the link and the bouquet opens flower by flower.
