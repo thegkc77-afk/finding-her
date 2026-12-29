@@ -147,8 +147,6 @@ export function Bouquet({
                 </radialGradient>
             </defs>
 
-            <ellipse className="bq-glow" cx={150} cy={150} rx={134} ry={124} fill="url(#bq-glow)" />
-
             <g>
                 {stems.map((stem, index) => {
                     const bend = (stem.x - STAGE.bindX) * 0.45;
@@ -169,12 +167,12 @@ export function Bouquet({
 
             </g>
 
-            <g filter="url(#bq-shadow)">
+            <g className="bq-shadowed">
                 <Paper id={paper} />
                 <Ribbon id={ribbon} delay={animate ? 240 + stems.length * 230 : 0} />
             </g>
 
-            <g filter="url(#bq-shadow)">
+            <g className="bq-shadowed">
                 {stems.map((stem, index) => {
                     const spec = byId(stem.f);
                     return (

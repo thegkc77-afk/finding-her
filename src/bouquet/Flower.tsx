@@ -617,5 +617,19 @@ const ART: Record<string, (props: { s: FlowerSpec }) => React.JSX.Element> = {
 
 export function FlowerHead({ spec }: { spec: FlowerSpec }) {
     const Art = ART[spec.id] ?? Rose;
-    return <Art s={spec} />;
+    const rad = spec.rad;
+    return (
+        <g className="bq-flower">
+            <Art s={spec} />
+            <circle r={rad} fill="url(#bqShade)" />
+            <defs>
+                <radialGradient id="bqShade" cx="34%" cy="26%" r="80%">
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.3" />
+                    <stop offset="34%" stopColor="#ffffff" stopOpacity="0.06" />
+                    <stop offset="72%" stopColor="#5c1830" stopOpacity="0.07" />
+                    <stop offset="100%" stopColor="#430d22" stopOpacity="0.17" />
+                </radialGradient>
+            </defs>
+        </g>
+    );
 }

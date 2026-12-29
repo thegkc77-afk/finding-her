@@ -55,6 +55,23 @@ function MiniFlower({ id }: { id: string }) {
     );
 }
 
+function surpriseBouquet(): { stems: Stem[]; paper: string; ribbon: string } {
+    const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+    const next: Stem[] = [];
+    const flowers = FLOWERS.filter((flower) => flower.id !== '');
+    for (let i = 0; i < 6; i += 1) {
+        const flower = pick(flowers);
+        const spot = freeSpot(next);
+        next.push({ f: flower.id, x: spot.x, y: spot.y, s: 0.92 + Math.random() * 0.18, r: Math.round((Math.random() - 0.5) * 16) });
+    }
+    for (let i = 0; i < 3; i += 1) {
+        const leaf = pick(FOLIAGE);
+        const spot = freeSpot(next);
+        next.push({ f: leaf.id, x: spot.x, y: spot.y + 18, s: 0.9 + Math.random() * 0.14, r: Math.round((Math.random() - 0.5) * 24) });
+    }
+    return { stems: next, paper: pick(PAPERS).id, ribbon: pick(RIBBONS).id };
+}
+
 export function Builder() {
     const preset = React.useMemo(() => occasionFromHash(), []);
     const [stems, setStems] = React.useState<Stem[]>(preset ? preset.stems : STARTER);
@@ -217,6 +234,14 @@ export function Builder() {
                         {stems.length === 0 ? <p className="bq-empty">An empty bouquet. Tap a flower below to start.</p> : null}
                     </div>
 
+                    <p className="bq-summary">
+                        <b>{stems.length} stems</b>
+                        <span>·</span>
+                        {PAPERS.find((item) => item.id === paper)?.name ?? 'Cream'} wrap
+                        <span>·</span>
+                        {RIBBONS.find((item) => item.id === ribbon)?.name ?? 'Ruby'} ribbon
+                    </p>
+
                     <div className="bq-stage-tools">
                         <p className="bq-hint">
                             {selectedStem
@@ -229,6 +254,20 @@ export function Builder() {
                                     Take it out
                                 </button>
                             ) : null}
+                            <button
+                                type="button"
+                                className="bq-mini-btn bq-mini-btn--accent"
+                                onClick={() => {
+                                    const made = surpriseBouquet();
+                                    setStems(made.stems);
+                                    setPaper(made.paper as typeof paper);
+                                    setRibbon(made.ribbon as typeof ribbon);
+                                    setSelected(null);
+                                    clearLink();
+                                }}
+                            >
+                                Surprise me
+                            </button>
                             <button
                                 type="button"
                                 className="bq-mini-btn"
@@ -265,6 +304,9 @@ export function Builder() {
                                     <button key={flower.id} type="button" className="bq-chip" onClick={() => addFlower(flower.id)}>
                                         <span className="bq-chip-art" style={{ background: `${flower.b}33` }}>
                                             <MiniFlower id={flower.id} />
+                                            {stems.filter((stem) => stem.f === flower.id).length > 0 ? (
+                                                <span className="bq-chip-count">{stems.filter((stem) => stem.f === flower.id).length}</span>
+                                            ) : null}
                                         </span>
                                         <span className="bq-chip-label">{flower.name}</span>
                                     </button>

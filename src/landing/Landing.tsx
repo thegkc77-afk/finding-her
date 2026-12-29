@@ -51,6 +51,12 @@ const FAQ = [
     },
 ];
 
+const POLAROIDS = [
+    { caption: 'for you, tonight', stems: SAMPLES[0].bouquet.stems, paper: SAMPLES[0].bouquet.paper, ribbon: SAMPLES[0].bouquet.ribbon },
+    { caption: 'the first one', stems: SAMPLES[1].bouquet.stems, paper: SAMPLES[1].bouquet.paper, ribbon: SAMPLES[1].bouquet.ribbon },
+    { caption: 'say it softly', stems: HERO_STEMS, paper: 'blush' as const, ribbon: 'ruby' as const },
+];
+
 function HeroStage() {
     const [turn, setTurn] = React.useState(0);
     const [dragging, setDragging] = React.useState(false);
@@ -122,6 +128,33 @@ function SeesMock() {
 }
 
 export function Landing() {
+    React.useEffect(() => {
+        const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+        if (!nodes.length) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            nodes.forEach((node) => node.classList.add('is-in'));
+            return;
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-in');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { rootMargin: '0px 0px -12% 0px', threshold: 0.08 },
+        );
+        nodes.forEach((node) => observer.observe(node));
+        // safety: never leave a section hidden if the observer never fires
+        const fallback = window.setTimeout(() => nodes.forEach((node) => node.classList.add('is-in')), 1400);
+        return () => {
+            window.clearTimeout(fallback);
+            observer.disconnect();
+        };
+    }, []);
+
     return (
         <div className="fh">
             <header className="fh-nav">
@@ -149,10 +182,27 @@ export function Landing() {
                     <span className="fh-hero-grain" />
                     <Petals />
                 </div>
+                <div className="fh-polaroids" aria-hidden="true">
+                    {POLAROIDS.map((card, index) => (
+                        <figure key={card.caption} className={`fh-polaroid fh-polaroid-${index + 1}`}>
+                            <span className="fh-polaroid-art">
+                                <Bouquet
+                                    stems={card.stems}
+                                    paper={card.paper}
+                                    ribbon={card.ribbon}
+                                />
+                            </span>
+                            <figcaption>{card.caption}</figcaption>
+                        </figure>
+                    ))}
+                </div>
                 <div className="fh-wrap fh-hero-bold-grid">
                     <div className="fh-hero-title-plane">
                         <p className="fh-eyebrow">A bouquet that arrives as a message</p>
-                        <h1 className="fh-h1 fh-h1-bold">Flowers she can open with one tap.</h1>
+                        <h1 className="fh-h1 fh-h1-bold">
+                            Flowers she can
+                            <em className="fh-grad">open with one tap.</em>
+                        </h1>
                     </div>
                     <div className="fh-hero-art-plane">
                         <HeroStage />
@@ -164,10 +214,10 @@ export function Landing() {
                             letter is underneath.
                         </p>
                         <div className="fh-actions fh-actions-bold">
-                            <Link to="/create" className="fh-btn fh-btn-ivory fh-btn-lg">
+                            <Link to="/create" className="fh-btn fh-btn-plum fh-btn-lg">
                                 Make a bouquet
                             </Link>
-                            <Link to={sampleHref(SAMPLES[0])} className="fh-btn-link">
+                            <Link to={sampleHref(SAMPLES[0])} className="fh-btn fh-btn-ghost-pill fh-btn-lg">
                                 Open an example
                             </Link>
                         </div>
@@ -194,7 +244,7 @@ export function Landing() {
 
             <section className="fh-section fh-section-light" id="how">
                 <div className="fh-wrap">
-                    <div className="fh-section-head">
+                    <div className="fh-section-head" data-reveal>
                         <p className="fh-eyebrow">How it works</p>
                         <h2 className="fh-h2">Three steps, about four minutes.</h2>
                         <p className="fh-section-sub">
@@ -202,7 +252,7 @@ export function Landing() {
                             minute.
                         </p>
                     </div>
-                    <ol className="fh-steps">
+                    <ol className="fh-steps" data-reveal>
                         {STEPS.map((step, index) => (
                             <li key={step.title} className="fh-step">
                                 <span className="fh-step-num">{String(index + 1).padStart(2, '0')}</span>
@@ -216,14 +266,14 @@ export function Landing() {
 
             <section className="fh-section" id="occasions">
                 <div className="fh-wrap">
-                    <div className="fh-section-head">
+                    <div className="fh-section-head" data-reveal>
                         <p className="fh-eyebrow">Occasions</p>
                         <h2 className="fh-h2">Start from the reason.</h2>
                         <p className="fh-section-sub">
                             Each one opens the builder with a bouquet already begun. Change anything you like.
                         </p>
                     </div>
-                    <div className="fh-occasion-grid">
+                    <div className="fh-occasion-grid" data-reveal>
                         {OCCASIONS.map((occasion) => (
                             <Link key={occasion.id} to={`/create?o=${occasion.id}`} className="fh-occasion">
                                 <span className="fh-occasion-art">
@@ -246,7 +296,7 @@ export function Landing() {
 
             <section className="fh-section fh-section-light" id="sees">
                 <div className="fh-wrap fh-sees-grid">
-                    <div className="fh-sees-copy">
+                    <div className="fh-sees-copy" data-reveal>
                         <p className="fh-eyebrow">What she sees</p>
                         <h2 className="fh-h2">An envelope with her name on it.</h2>
                         <p className="fh-body">
@@ -267,12 +317,12 @@ export function Landing() {
 
             <section className="fh-section" id="examples">
                 <div className="fh-wrap">
-                    <div className="fh-section-head">
+                    <div className="fh-section-head" data-reveal>
                         <p className="fh-eyebrow">Examples</p>
                         <h2 className="fh-h2">Three bouquets, ready to open.</h2>
                         <p className="fh-section-sub">Real ones, made on this page. Open any of them and see how it arrives.</p>
                     </div>
-                    <div className="fh-example-grid">
+                    <div className="fh-example-grid" data-reveal>
                         {SAMPLES.map((sample) => (
                             <Link key={sample.id} to={sampleHref(sample)} className="fh-example">
                                 <span className="fh-example-art">
@@ -296,11 +346,11 @@ export function Landing() {
 
             <section className="fh-section fh-section-light" id="questions">
                 <div className="fh-wrap fh-faq-grid">
-                    <div className="fh-section-head fh-faq-head">
+                    <div className="fh-section-head fh-faq-head" data-reveal>
                         <p className="fh-eyebrow">Questions</p>
                         <h2 className="fh-h2">The things people ask.</h2>
                     </div>
-                    <div className="fh-faq">
+                    <div className="fh-faq" data-reveal>
                         {FAQ.map((item) => (
                             <details key={item.q} className="fh-faq-item">
                                 <summary className="fh-faq-q">
@@ -316,7 +366,7 @@ export function Landing() {
 
             <section className="fh-close">
                 <div className="fh-wrap">
-                    <div className="fh-close-card">
+                    <div className="fh-close-card" data-reveal>
                         <p className="fh-eyebrow fh-eyebrow-cream">Ready when you are</p>
                         <h2 className="fh-h2 fh-close-title">Some things are easier to hand over than to say.</h2>
                         <p className="fh-close-sub">

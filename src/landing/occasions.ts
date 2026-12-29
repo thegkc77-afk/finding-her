@@ -159,6 +159,39 @@ export const OCCASIONS: Occasion[] = [
             ['poppy', 150, 98, 0, 1.1],
         ]),
     },
+    {
+        id: 'anniversary',
+        label: 'Anniversary',
+        note: 'Deep reds, a year at a time',
+        icon: 'dahlia',
+        paper: 'rosewater',
+        ribbon: 'ruby',
+        stems: stems([
+            ['ruscus', 96, 150, -34, 1.1],
+            ['eucalyptus', 204, 148, 34, 1.1],
+            ['dahlia', 118, 116, -12, 1.05],
+            ['peony', 182, 112, 12, 1.05],
+            ['rose', 150, 94, 0, 1.16],
+            ['rose', 126, 138, -8, 0.86],
+            ['rose', 174, 136, 8, 0.86],
+        ]),
+    },
+    {
+        id: 'proposal',
+        label: 'Will you',
+        note: 'Whites, one red rose in the middle',
+        icon: 'gardenia',
+        paper: 'ivory',
+        ribbon: 'gold',
+        msg: 'I have been carrying this question around for a while.\n\nThere is no one else I would rather ask.',
+        stems: stems([
+            ['babysbreath', 100, 148, -30, 1.1],
+            ['babysbreath', 200, 146, 30, 1.1],
+            ['camellia', 118, 116, -14, 1],
+            ['gardenia', 182, 114, 14, 1],
+            ['rose', 150, 92, 0, 1.2],
+        ]),
+    },
 ];
 
 export function occasionById(id: string | null | undefined): Occasion | undefined {

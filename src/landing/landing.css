@@ -1336,3 +1336,427 @@ body {
     background: radial-gradient(78% 62% at 50% 16%, #fffdf7 0%, #fbf0e4 46%, #f4e4d5 100%);
     border-color: rgba(43, 20, 29, 0.12);
 }
+
+/* ============================================================
+   REFERENCE PASS — the direction he sent: cream-blush wash, huge
+   Cormorant headline with a rose→peach italic line, plum pills,
+   pastel cards, floating polaroids. Light and warm, not dark.
+   ============================================================ */
+.fh {
+    --fh-plum: #2e1c24;
+    --fh-plum-2: #4a2436;
+    --fh-rose: #d8456b;
+    --fh-peach: #f0865e;
+    --fh-ground: #fff8f2;
+    --fh-surface: #ffffff;
+    --fh-cream: #fff8f2;
+    --fh-cream-2: #fff2ea;
+    --fh-forest: #b53a5b;
+    --fh-forest-deep: #7d2740;
+    --fh-terracotta: #d8456b;
+    --fh-terracotta-deep: #b0314f;
+    --fh-punch: #f0865e;
+    --fh-clay: rgba(46, 28, 36, 0.13);
+    --fh-ink: #2e1c24;
+    --fh-ink-2: rgba(46, 28, 36, 0.7);
+    --fh-ink-3: rgba(46, 28, 36, 0.46);
+    background:
+        radial-gradient(130% 70% at 50% -8%, #ffe4e9 0%, #fff0e6 36%, #fff8f2 68%, #fdf3f6 100%);
+    color: var(--fh-ink);
+}
+
+/* nav */
+.fh-nav { background: rgba(255, 248, 242, 0.86); border-bottom: 1px solid rgba(46, 28, 36, 0.09); }
+.fh-nav .bq-brand-name, .fh-brand { color: #2e1c24; }
+.fh-nav .bq-brand-mark { color: #d8456b; }
+.fh-nav-links a { color: rgba(46, 28, 36, 0.66); }
+.fh-nav-links a:hover { color: #b53a5b; }
+
+/* buttons */
+.fh-btn-primary, .fh-btn-plum {
+    background: #2e1c24;
+    color: #fff8f2;
+    border-radius: 999px;
+    box-shadow: 0 16px 30px -18px rgba(46, 28, 36, 0.6);
+}
+.fh-btn-primary:hover, .fh-btn-plum:hover { background: #452230; }
+.fh-btn-ghost, .fh-btn-ghost-pill {
+    background: #fff;
+    color: #2e1c24;
+    border: 1px solid rgba(46, 28, 36, 0.16);
+    border-radius: 999px;
+    box-shadow: 0 12px 26px -20px rgba(46, 28, 36, 0.5);
+}
+.fh-btn-ghost:hover, .fh-btn-ghost-pill:hover { background: #fffaf7; border-color: rgba(46, 28, 36, 0.3); }
+.fh-btn-cream { background: #fff8f2; color: #2e1c24; }
+
+/* hero: warm blush wash, not a dark room */
+.fh-hero-bold { position: relative; }
+.fh-hero-scene::before {
+    background:
+        radial-gradient(120% 88% at 50% -12%, #ffdde4 0%, #ffece0 40%, #fff8f2 72%, #fdf3f7 100%);
+}
+.fh-hero-halo {
+    background: radial-gradient(
+        circle,
+        rgba(255, 214, 206, 0.9) 0%,
+        rgba(255, 188, 178, 0.42) 32%,
+        rgba(255, 206, 196, 0.18) 56%,
+        rgba(255, 248, 242, 0) 74%
+    );
+    filter: blur(16px);
+}
+.fh-hero-vignette {
+    background: linear-gradient(180deg, rgba(255, 248, 242, 0) 58%, rgba(255, 248, 242, 0.92) 100%);
+}
+.fh-hero-grain { opacity: 0.16; mix-blend-mode: multiply; }
+.fh-hero-bold .fh-eyebrow { color: #b53a5b; }
+.fh-h1-bold {
+    color: #2e1c24;
+    text-shadow: none;
+    font-size: clamp(44px, 6.2vw, 96px);
+    line-height: 0.94;
+    letter-spacing: -0.018em;
+}
+.fh-grad {
+    display: block;
+    font-style: italic;
+    font-weight: 500;
+    background: linear-gradient(96deg, #e0557a 0%, #ec6f6a 46%, #f2934f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    padding-right: 0.06em;
+}
+.fh-hero-card {
+    border: 1px solid rgba(46, 28, 36, 0.08);
+    background: rgba(255, 255, 255, 0.74);
+    box-shadow: 0 34px 64px -44px rgba(74, 30, 44, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(16px) saturate(130%);
+}
+.fh-lead-bold { color: rgba(46, 28, 36, 0.76); }
+.fh-facts-bold { color: rgba(46, 28, 36, 0.58); }
+.fh-facts-bold li::before { background: #d8456b; }
+.fh-btn-link { color: #8a4a5c; border-bottom-color: rgba(138, 74, 92, 0.4); }
+
+/* the stage sits in a warm paper card, not a dark vignette */
+.fh-hero-bold .fh-stage {
+    border: 1px solid rgba(46, 28, 36, 0.07);
+    background: radial-gradient(78% 62% at 50% 16%, #ffffff 0%, #fff5ef 48%, #ffe9e4 100%);
+    box-shadow: 0 40px 80px -46px rgba(74, 30, 44, 0.55), inset 0 1px 0 #fff;
+}
+.fh-hero-bold .fh-stage-hint { color: rgba(46, 28, 36, 0.5); border-color: rgba(46, 28, 36, 0.12); background: rgba(255, 255, 255, 0.8); }
+
+/* floating polaroids */
+.fh-polaroids { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.fh-polaroid {
+    position: absolute;
+    margin: 0;
+    width: 136px;
+    padding: 7px 7px 24px;
+    background: #fff;
+    border-radius: 3px;
+    box-shadow: 0 22px 40px -24px rgba(74, 30, 44, 0.55), 0 2px 6px rgba(74, 30, 44, 0.07);
+    animation: fhDrift 12s ease-in-out infinite;
+}
+.fh-polaroid-art {
+    display: block;
+    border-radius: 2px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #fff4ee 0%, #ffe7ea 100%);
+}
+.fh-polaroid-art .fh-bouquet, .fh-polaroid-art .bq-bouquet { width: 100%; height: auto; display: block; }
+.fh-polaroid figcaption {
+    font-family: var(--fh-serif);
+    font-style: italic;
+    font-size: 13.5px;
+    color: #7a4a58;
+    text-align: center;
+    padding-top: 7px;
+}
+.fh-polaroid-1 { left: 2.5%; top: 20%; transform: rotate(-7deg); }
+.fh-polaroid-2 { right: 3%; top: 12%; transform: rotate(6deg); animation-delay: -4s; }
+.fh-polaroid-3 { left: 6%; bottom: 8%; transform: rotate(5deg); animation-delay: -8s; }
+@keyframes fhDrift {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -12px; }
+}
+@media (prefers-reduced-motion: reduce) { .fh-polaroid { animation: none; } }
+@media (max-width: 1180px) {
+    .fh-polaroid { width: 108px; padding: 5px 5px 19px; }
+    .fh-polaroid figcaption { font-size: 12px; }
+}
+@media (max-width: 900px) {
+    .fh-polaroid-3 { display: none; }
+    .fh-polaroid { width: 88px; padding: 4px 4px 16px; opacity: 0.95; }
+    .fh-polaroid-1 { left: -8px; top: 15%; transform: rotate(-8deg); }
+    .fh-polaroid-2 { right: -6px; top: 9%; transform: rotate(7deg); }
+    .fh-polaroid figcaption { font-size: 10.5px; padding-top: 5px; }
+}
+
+/* band */
+.fh-band {
+    border-top: 1px solid rgba(46, 28, 36, 0.09);
+    border-bottom: 1px solid rgba(46, 28, 36, 0.09);
+    background: rgba(255, 255, 255, 0.55);
+}
+.fh-band-inner { color: rgba(46, 28, 36, 0.62); }
+
+/* sections: light throughout */
+.fh-section { color: var(--fh-ink); background: transparent; }
+.fh-eyebrow { color: #b53a5b; letter-spacing: 0.22em; text-transform: uppercase; font-size: 11.5px; font-weight: 600; }
+.fh-h2 { color: #2e1c24; }
+.fh-h3 { color: #2e1c24; }
+.fh-section-sub { color: rgba(46, 28, 36, 0.68); }
+.fh-body { color: rgba(46, 28, 36, 0.74); }
+.fh-step { border-color: rgba(46, 28, 36, 0.12); }
+.fh-step-num { color: #c2516e; }
+.fh-section-light { background: rgba(255, 253, 251, 0.72); }
+.fh-section-light .fh-eyebrow { color: #b53a5b; }
+.fh-section-light .fh-h2, .fh-section-light .fh-h3 { color: #2e1c24; }
+.fh-section-light .fh-section-sub, .fh-section-light .fh-body { color: rgba(46, 28, 36, 0.74); }
+.fh-section-light .fh-step { border-color: rgba(46, 28, 36, 0.12); }
+.fh-section-light .fh-step-num { color: #c2516e; }
+.fh-text-link { color: #b53a5b; border-bottom-color: rgba(181, 58, 91, 0.35); }
+
+/* cards: pastel tiles, rounded, soft */
+.fh-occasion, .fh-example {
+    background: linear-gradient(180deg, #fff8f4 0%, #ffecee 100%);
+    border: 1px solid rgba(46, 28, 36, 0.07);
+    border-radius: 22px;
+    box-shadow: 0 22px 44px -36px rgba(74, 30, 44, 0.55);
+}
+.fh-occasion:nth-child(3n + 2), .fh-example:nth-child(3n + 2) { background: linear-gradient(180deg, #fff9f0 0%, #ffeede 100%); }
+.fh-occasion:nth-child(3n + 3), .fh-example:nth-child(3n + 3) { background: linear-gradient(180deg, #fdf6f9 0%, #f3ecfb 100%); }
+.fh-occasion:hover, .fh-example:hover {
+    border-color: rgba(181, 58, 91, 0.35);
+    box-shadow: 0 30px 56px -34px rgba(74, 30, 44, 0.6);
+}
+.fh-occasion-label, .fh-occasion .fh-h3 { color: #2e1c24; }
+.fh-occasion-note { color: rgba(46, 28, 36, 0.68); }
+.fh-occasion-arrow { color: #b53a5b; }
+.fh-example-art {
+    background: radial-gradient(80% 70% at 50% 18%, #fffaf5 0%, #ffeae6 58%, #ffdcdc 100%);
+    border-bottom: 1px solid rgba(46, 28, 36, 0.07);
+}
+.fh-example-tag { color: #c2516e; }
+.fh-example-for { color: #2e1c24; }
+.fh-example-blurb { color: rgba(46, 28, 36, 0.7); }
+.fh-example-open { color: #b53a5b; }
+.fh-section-light .fh-occasion, .fh-section-light .fh-example { border-color: rgba(46, 28, 36, 0.07); }
+.fh-section-light .fh-occasion-label { color: #2e1c24; }
+.fh-section-light .fh-occasion-note { color: rgba(46, 28, 36, 0.68); }
+
+/* faq */
+.fh-faq, .fh-faq-item { border-color: rgba(46, 28, 36, 0.13); }
+.fh-faq-q { color: #2e1c24; }
+.fh-faq-a { color: rgba(46, 28, 36, 0.74); }
+.fh-section-light .fh-faq, .fh-section-light .fh-faq-item { border-color: rgba(46, 28, 36, 0.13); }
+.fh-section-light .fh-faq-q { color: #2e1c24; }
+.fh-section-light .fh-faq-a { color: rgba(46, 28, 36, 0.74); }
+
+/* what-she-sees mock */
+.fh-mock-env { background: linear-gradient(160deg, #fff3f1 0%, #ffdfe2 60%, #f7cdd6 100%); border-color: rgba(46, 28, 36, 0.1); }
+.fh-mock-for { color: #2e1c24; }
+.fh-mock-letter { background: #fffdf9; border-color: rgba(46, 28, 36, 0.1); box-shadow: 0 26px 50px -32px rgba(74, 30, 44, 0.5); }
+.fh-mock-letter p, .fh-mock-sign { color: #3b1b24; }
+
+/* close card: one deep plum moment for punch */
+.fh-close-card {
+    background: linear-gradient(160deg, #46212f 0%, #2e1c24 58%, #3c1d2a 100%);
+    box-shadow: 0 50px 90px -60px rgba(46, 28, 36, 0.9);
+}
+.fh-close-card .fh-h2, .fh-close-title { color: #fff8f2; }
+.fh-close-sub { color: rgba(255, 248, 242, 0.82); }
+.fh-close-card .fh-eyebrow { color: #f0a9a0; }
+
+/* footer: deep plum, matching the close card */
+.fh-foot { color: rgba(255, 248, 242, 0.76); background: #2e1c24; }
+.fh-foot .bq-brand-name { color: #fff8f2; }
+.fh-foot .bq-brand-mark { color: #f0a9a0; }
+.fh-foot-line, .fh-foot-col a { color: rgba(255, 248, 242, 0.68); }
+.fh-foot-col a:hover { color: #fff; }
+.fh-foot-head { color: rgba(255, 248, 242, 0.5); }
+.fh-foot-base { color: rgba(255, 248, 242, 0.45); }
+
+/* petals on a light ground: soft rose, low opacity */
+.fh-petal {
+    background: radial-gradient(120% 120% at 32% 28%, #ffe0e4 0%, #f6b3bd 55%, #e08a9c 100%);
+    box-shadow: none;
+    opacity: 0.7;
+}
+
+/* ============================================================
+   REFERENCE PASS 2 — burgundy CTAs, eyebrow badges, builder craft
+   ============================================================ */
+.fh-btn-primary, .fh-btn-plum {
+    background: linear-gradient(168deg, #8b2740 0%, #6f1f33 100%);
+    color: #fff6f2;
+    box-shadow: 0 18px 34px -18px rgba(111, 31, 51, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.fh-btn-primary:hover, .fh-btn-plum:hover { background: linear-gradient(168deg, #9b2f4a 0%, #7a2439 100%); }
+.fh-btn-ghost-pill { box-shadow: 0 14px 28px -22px rgba(46, 28, 36, 0.55); }
+
+/* eyebrow as a small badge, like the reference sites */
+.fh-hero .fh-eyebrow, .fh-section .fh-eyebrow, .fh-section-light .fh-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(46, 28, 36, 0.1);
+    background: rgba(255, 255, 255, 0.72);
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    color: #8a4a5c;
+    box-shadow: 0 8px 18px -16px rgba(74, 30, 44, 0.6);
+}
+.fh-hero .fh-eyebrow::before, .fh-section .fh-eyebrow::before, .fh-section-light .fh-eyebrow::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #d8456b;
+    box-shadow: 0 0 0 3px rgba(216, 69, 107, 0.14);
+}
+.fh-close-card .fh-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 248, 242, 0.22);
+    background: rgba(255, 248, 242, 0.08);
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    color: #f6bdb0;
+}
+
+/* the drawn bouquet gets a soft cast shadow so it sits in the light */
+.fh-bouquet, .bq-bouquet { filter: drop-shadow(0 16px 26px rgba(74, 30, 44, 0.14)); }
+
+/* builder: the blush preview panel from the reference builder */
+.bq-app { background: #fff8f2; }
+.bq-app .bq-stage {
+    background: radial-gradient(78% 62% at 50% 14%, #fffdfa 0%, #fff3ee 46%, #ffe5e2 100%);
+    border: 1px solid rgba(46, 28, 36, 0.07);
+    box-shadow: 0 30px 60px -44px rgba(74, 30, 44, 0.5), inset 0 1px 0 #fff;
+}
+.bq-summary {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 12px 2px 0;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    color: rgba(46, 28, 36, 0.62);
+}
+.bq-summary b { color: #2e1c24; font-weight: 600; }
+.bq-summary span { color: rgba(46, 28, 36, 0.32); }
+.bq-chip { position: relative; }
+.bq-chip-art { position: relative; }
+.bq-chip-count {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #6f1f33;
+    color: #fff6f2;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 4px 10px -4px rgba(74, 30, 44, 0.6);
+}
+.bq-mini-btn--accent {
+    background: linear-gradient(168deg, #8b2740 0%, #6f1f33 100%);
+    color: #fff6f2;
+    border-color: transparent;
+}
+.bq-mini-btn--accent:hover { background: linear-gradient(168deg, #9b2f4a 0%, #7a2439 100%); }
+
+/* polaroids: keep them clear of the headline */
+.fh-polaroid-3 { left: auto; right: 2.5%; bottom: 7%; }
+@media (max-width: 1100px) { .fh-polaroid-3 { display: none; } }
+@media (max-width: 720px) {
+    .fh-polaroid { display: none; }
+}
+
+/* a lit stage: warm backdrop, floor shadow, bigger presence */
+.fh-hero-bold .fh-stage {
+    background:
+        radial-gradient(70% 58% at 50% 20%, #fffdfb 0%, #fff4ee 52%, #ffe7e2 100%);
+}
+.fh-hero-bold .fh-stage::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 12%;
+    width: 52%;
+    height: 22px;
+    transform: translateX(-50%);
+    background: radial-gradient(50% 50% at 50% 50%, rgba(88, 34, 48, 0.18) 0%, rgba(88, 34, 48, 0) 72%);
+    pointer-events: none;
+}
+.fh-hero-bold .fh-stage .fh-bouquet { transform: scale(1.06); }
+.fh-hero-bold .fh-stage::after { display: none; }
+
+/* ============================================================
+   MOTION — the class of motion the reference sites use:
+   a 0.6s rise on entrance, staggered; a short overshoot on
+   buttons; a 4px lift on cards. Nothing loops except the hero.
+   ============================================================ */
+@keyframes fhRise {
+    from { opacity: 0; transform: translate3d(0, 14px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+[data-reveal] { opacity: 0; }
+[data-reveal].is-in {
+    animation: fhRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fh-hero-title-plane > * ,
+.fh-hero-card,
+.fh-polaroid { animation-fill-mode: both; }
+.fh-hero .fh-eyebrow { animation: fhRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fh-h1-bold { animation: fhRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+.fh-hero-card { animation: fhRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
+.fh-hero-art-plane { animation: fhRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+
+/* buttons: short press-in overshoot, like the references */
+.fh-btn, .fh-btn-primary, .fh-btn-plum, .fh-btn-ghost-pill, .fh-btn-cream {
+    transition: transform 0.14s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fh-btn:hover { transform: translateY(-1px); }
+.fh-btn:active { transform: translateY(0) scale(0.985); }
+.fh-nav-links a, .fh-text-link { transition: color 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* cards lift a little on hover, not a lot */
+.fh-occasion, .fh-example {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fh-occasion:hover, .fh-example:hover { transform: translateY(-4px); }
+
+/* builder: a picked stem lands with a short overshoot */
+.bq-chip { transition: transform 0.16s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.2s ease; }
+.bq-chip:hover { transform: translateY(-2px); }
+.bq-chip:active { transform: scale(0.95); }
+.bq-mini-btn { transition: transform 0.14s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.2s ease, color 0.2s ease; }
+.bq-mini-btn:active { transform: scale(0.97); }
+.bq-tab { transition: background 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal], .fh-hero .fh-eyebrow, .fh-h1-bold, .fh-hero-card, .fh-hero-art-plane { animation: none !important; opacity: 1 !important; }
+    .fh-btn:hover, .fh-occasion:hover, .fh-example:hover, .bq-chip:hover { transform: none; }
+}
+/* the old dark-hero drop shadow reads as a smudge on a light ground */
+.fh-hero-bold .fh-stage .fh-bouquet,
+.fh-hero-bold .fh-bouquet {
+    filter: drop-shadow(0 16px 22px rgba(74, 30, 44, 0.16));
+}
