@@ -6,6 +6,7 @@ import { FlowerHead } from '../bouquet/Flower';
 import { Wordmark } from '../brand/Wordmark';
 import { Link } from '../lib/router';
 import { SAMPLES, sampleHref } from './samples';
+import { byArrangement } from '../bouquet/arrangements';
 import { OCCASIONS } from './occasions';
 import { NewYearSection } from './NewYear';
 import { Petals } from './Petals';
@@ -302,11 +303,7 @@ export function Landing() {
                         {SAMPLES.map((sample) => (
                             <Link key={sample.id} to={sampleHref(sample)} className="fh-example">
                                 <span className="fh-example-art">
-                                    <Bouquet
-                                        stems={sample.bouquet.stems}
-                                        paper={sample.bouquet.paper}
-                                        ribbon={sample.bouquet.ribbon}
-                                    />
+                                    <img src={byArrangement(sample.bouquet.arr).photo} alt="" />
                                 </span>
                                 <span className="fh-example-body">
                                     <span className="fh-example-tag">{sample.tag}</span>

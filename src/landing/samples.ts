@@ -32,6 +32,7 @@ export const SAMPLES: Sample[] = [
         tag: 'The one you send after a fight',
         blurb: 'Red roses, cream paper, a note that says the small true thing.',
         bouquet: bouquet({
+            arr: 'sorry',
             to: 'Saniya',
             from: 'Aarav',
             paper: 'cream',
@@ -80,6 +81,7 @@ export const SAMPLES: Sample[] = [
         tag: "The Valentine's one",
         blurb: 'Lavender, hydrangea and a line about nothing in particular.',
         bouquet: bouquet({
+            arr: 'birthday',
             to: 'Maurya',
             from: 'Kabir',
             paper: 'lilac',
@@ -104,6 +106,7 @@ export const SAMPLES: Sample[] = [
         tag: 'The New Year one',
         blurb: 'Ivory wrap, gold ribbon, and a note about the year turning.',
         bouquet: bouquet({
+            arr: 'newyear',
             to: 'Saniya',
             from: 'Aarav',
             paper: 'ivory',

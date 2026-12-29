@@ -66,6 +66,65 @@ export function Gift({
     const [photoOk, setPhotoOk] = React.useState(true);
     const [found, setFound] = React.useState<number[]>([]);
     const [open, setOpen] = React.useState<number | null>(null);
+    // Sound is made in the page, not loaded: a soft open, a small chime per bloom.
+    // Default on, remembered per device, and never a note before she taps something.
+    const [sound, setSound] = React.useState<boolean>(() => {
+        try {
+            return window.localStorage.getItem('fh-sound') !== 'off';
+        } catch {
+            return true;
+        }
+    });
+    const audio = React.useRef<AudioContext | null>(null);
+    const ctx = () => {
+        if (!audio.current) {
+            const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+            if (!Ctor) return null;
+            audio.current = new Ctor();
+        }
+        if (audio.current.state === 'suspended') void audio.current.resume();
+        return audio.current;
+    };
+    const note = (freq: number, at: number, dur: number, level: number) => {
+        const ac = ctx();
+        if (!ac) return;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const t = ac.currentTime + at;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(level, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain).connect(ac.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.05);
+    };
+    const playOpen = () => {
+        if (!sound) return;
+        note(392, 0, 0.5, 0.05);
+        note(523.25, 0.1, 0.6, 0.045);
+        note(659.25, 0.22, 0.7, 0.035);
+    };
+    const playChime = (index: number) => {
+        if (!sound) return;
+        const base = 784 * Math.pow(2, index / 12);
+        note(base, 0, 0.34, 0.045);
+        note(base * 1.5, 0.07, 0.42, 0.028);
+    };
+    const toggleSound = () => {
+        setSound((current) => {
+            const next = !current;
+            try {
+                window.localStorage.setItem('fh-sound', next ? 'on' : 'off');
+            } catch {
+                /* private mode: the choice lasts for this visit only */
+            }
+            if (next) note(523.25, 0, 0.25, 0.03);
+            return next;
+        });
+    };
+
     const copy = COPY[lang];
 
     // The sender's own words. A photographed bouquet carries one line per bloom,
@@ -87,9 +146,10 @@ export function Gift({
             .flatMap((p) => p.split(/(?<=[.!?…])\s+/))
             .map((s) => s.trim())
             .filter(Boolean);
+        const fallbackSpots = bouquet.arr ? arrangement.spots : SPOTS;
         return (parts.length ? parts : [raw])
-            .slice(0, SPOTS.length)
-            .map((text, index) => ({ text, spot: SPOTS[index] }));
+            .slice(0, fallbackSpots.length)
+            .map((text, index) => ({ text, spot: fallbackSpots[index] }));
     }, [bouquet.lines, bouquet.msg, arrangement]);
 
     const spots = items.map((item) => item.spot);
@@ -98,6 +158,7 @@ export function Gift({
     const allFound = found.length >= spots.length;
 
     const tap = (i: number) => {
+        if (!found.includes(i)) playChime(found.length);
         setOpen(i);
         setFound((f) => (f.includes(i) ? f : [...f, i]));
     };
@@ -113,6 +174,16 @@ export function Gift({
                 <span className="fh-gift-topline">{phase === 'sealed' ? '' : forLine}</span>
                 <button
                     type="button"
+                    className="fh-gift-sound"
+                    aria-pressed={sound}
+                    aria-label={sound ? 'Sound on' : 'Sound off'}
+                    title={sound ? 'Sound on' : 'Sound off'}
+                    onClick={toggleSound}
+                >
+                    {sound ? '♪' : '✕'}
+                </button>
+                <button
+                    type="button"
                     className="fh-gift-lang"
                     onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}
                     aria-label="Change the words on this page"
@@ -125,7 +196,7 @@ export function Gift({
                 <div className="fh-seal-scene">
                     <p className="fh-seal-kicker">{forLine}</p>
                     <h1 className="fh-seal-title">Someone made something for you.</h1>
-                    <button type="button" className="fh-envelope" onClick={() => setPhase('bouquet')} aria-label={copy.open}>
+                    <button type="button" className="fh-envelope" onClick={() => { playOpen(); setPhase('bouquet'); }} aria-label={copy.open}>
                         <span className="fh-envelope-flap" />
                         <span className="fh-envelope-seal">
                             <svg viewBox="-16 -16 32 32" aria-hidden="true">
