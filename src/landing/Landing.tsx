@@ -141,33 +141,40 @@ export function Landing() {
                 </div>
             </header>
 
-            <section className="fh-hero">
-                <div className="fh-wrap fh-hero-grid">
-                    <div className="fh-hero-copy">
+            <section className="fh-hero fh-hero-bold">
+                <div className="fh-hero-scene" aria-hidden="true">
+                    <span className="fh-hero-halo" />
+                    <span className="fh-hero-vignette" />
+                    <span className="fh-hero-grain" />
+                </div>
+                <div className="fh-wrap fh-hero-bold-grid">
+                    <div className="fh-hero-title-plane">
                         <p className="fh-eyebrow">A bouquet that arrives as a message</p>
-                        <h1 className="fh-h1">
-                            Flowers she can open with one tap.
-                        </h1>
-                        <p className="fh-lead">
+                        <h1 className="fh-h1 fh-h1-bold">Flowers she can open with one tap.</h1>
+                    </div>
+                    <div className="fh-hero-art-plane">
+                        <HeroStage />
+                    </div>
+                    <div className="fh-hero-card">
+                        <p className="fh-lead fh-lead-bold">
                             Choose the stems, wrap them in paper, write the note. Finding Her folds the whole bouquet
                             into a single link: she taps it, an envelope opens, the flowers bloom one by one, and your
                             letter is underneath.
                         </p>
-                        <div className="fh-actions">
-                            <Link to="/create" className="fh-btn fh-btn-primary fh-btn-lg">
+                        <div className="fh-actions fh-actions-bold">
+                            <Link to="/create" className="fh-btn fh-btn-ivory fh-btn-lg">
                                 Make a bouquet
                             </Link>
-                            <Link to={sampleHref(SAMPLES[0])} className="fh-btn fh-btn-ghost fh-btn-lg">
+                            <Link to={sampleHref(SAMPLES[0])} className="fh-btn-link">
                                 Open an example
                             </Link>
                         </div>
-                        <ul className="fh-facts">
+                        <ul className="fh-facts fh-facts-bold">
                             <li>No account</li>
                             <li>Nothing to install</li>
                             <li>Never expires</li>
                         </ul>
                     </div>
-                    <HeroStage />
                 </div>
             </section>
 
