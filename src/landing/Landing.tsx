@@ -173,20 +173,6 @@ export function Landing() {
                     <span className="fh-hero-grain" />
                     <Petals />
                 </div>
-                <div className="fh-polaroids" aria-hidden="true">
-                    {POLAROIDS.map((card, index) => (
-                        <figure key={card.caption} className={`fh-polaroid fh-polaroid-${index + 1}`}>
-                            <span className="fh-polaroid-art">
-                                <Bouquet
-                                    stems={card.stems}
-                                    paper={card.paper}
-                                    ribbon={card.ribbon}
-                                />
-                            </span>
-                            <figcaption>{card.caption}</figcaption>
-                        </figure>
-                    ))}
-                </div>
                 <div className="fh-wrap fh-hero-bold-grid">
                     <div className="fh-hero-title-plane">
                         <p className="fh-eyebrow">A bouquet that arrives as a message</p>
