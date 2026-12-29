@@ -33,6 +33,8 @@ export function Gift({
     preview?: boolean;
 }) {
     const [phase, setPhase] = React.useState<Phase>('sealed');
+    const [photoOk, setPhotoOk] = React.useState(true);
+    const isNewYear = bouquet.occ === 'newyear';
     const [lang, setLang] = React.useState<'en' | 'hi'>('en');
     const timers = React.useRef<number[]>([]);
     const copy = COPY[lang];
@@ -71,7 +73,12 @@ export function Gift({
     const fromLine = bouquet.from ? `from ${bouquet.from}` : '';
 
     return (
-        <div className={`bq-gift${preview ? ' is-preview' : ''}`}>
+        <div className={`bq-gift${preview ? ' is-preview' : ''}${isNewYear ? ' bq-gift--ny' : ''}`}>
+            {isNewYear ? (
+                <p className="bq-ny-band">
+                    <span>Happy New Year</span>
+                </p>
+            ) : null}
             <div className="bq-gift-bar">
                 <p className="bq-gift-for">
                     {phase === 'sealed' ? copy.waiting : forLine}
@@ -141,9 +148,13 @@ export function Gift({
 
                     {phase === 'open' ? (
                         <div className="bq-reveal">
-                            {bouquet.photo ? (
+                            {bouquet.photo && photoOk ? (
                                 <figure className="bq-polaroid">
-                                    <img src={bouquet.photo} alt="A photo kept with this bouquet" />
+                                    <img
+                                        src={bouquet.photo}
+                                        alt="A photo kept with this bouquet"
+                                        onError={() => setPhotoOk(false)}
+                                    />
                                     {bouquet.cap ? <figcaption>{bouquet.cap}</figcaption> : null}
                                 </figure>
                             ) : null}

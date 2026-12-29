@@ -6,6 +6,7 @@ import { Wordmark } from '../brand/Wordmark';
 import { Link } from '../lib/router';
 import { SAMPLES, sampleHref } from './samples';
 import { OCCASIONS } from './occasions';
+import { NewYearSection } from './NewYear';
 
 const STEPS = [
     {
@@ -93,7 +94,7 @@ function HeroStage() {
             <div className="fh-toast">
                 <span className="fh-toast-dot" />
                 <span>
-                    <b>Meera</b> just opened your gift
+                    <b>Saniya</b> just opened your gift
                 </span>
             </div>
         </div>
@@ -106,7 +107,7 @@ function SeesMock() {
             <div className="fh-mock-env">
                 <span className="fh-mock-flap" />
                 <span className="fh-mock-seal" />
-                <span className="fh-mock-for">For Meera</span>
+                <span className="fh-mock-for">For Saniya</span>
                 <span className="fh-mock-from">from Aarav</span>
                 <span className="fh-mock-tap">Tap to open</span>
             </div>
@@ -128,6 +129,7 @@ export function Landing() {
                         <Wordmark />
                     </Link>
                     <nav className="fh-nav-links">
+                        <a href="#new-year">New Year</a>
                         <a href="#how">How it works</a>
                         <a href="#occasions">Occasions</a>
                         <a href="#examples">Examples</a>
@@ -179,7 +181,9 @@ export function Landing() {
                 </div>
             </div>
 
-            <section className="fh-section" id="how">
+            <NewYearSection />
+
+            <section className="fh-section fh-section-light" id="how">
                 <div className="fh-wrap">
                     <div className="fh-section-head">
                         <p className="fh-eyebrow">How it works</p>
@@ -201,7 +205,7 @@ export function Landing() {
                 </div>
             </section>
 
-            <section className="fh-section fh-section-tint" id="occasions">
+            <section className="fh-section" id="occasions">
                 <div className="fh-wrap">
                     <div className="fh-section-head">
                         <p className="fh-eyebrow">Occasions</p>
@@ -231,7 +235,7 @@ export function Landing() {
                 </div>
             </section>
 
-            <section className="fh-section" id="sees">
+            <section className="fh-section fh-section-light" id="sees">
                 <div className="fh-wrap fh-sees-grid">
                     <div className="fh-sees-copy">
                         <p className="fh-eyebrow">What she sees</p>
@@ -252,7 +256,7 @@ export function Landing() {
                 </div>
             </section>
 
-            <section className="fh-section fh-section-tint" id="examples">
+            <section className="fh-section" id="examples">
                 <div className="fh-wrap">
                     <div className="fh-section-head">
                         <p className="fh-eyebrow">Examples</p>
@@ -281,7 +285,7 @@ export function Landing() {
                 </div>
             </section>
 
-            <section className="fh-section" id="questions">
+            <section className="fh-section fh-section-light" id="questions">
                 <div className="fh-wrap fh-faq-grid">
                     <div className="fh-section-head fh-faq-head">
                         <p className="fh-eyebrow">Questions</p>

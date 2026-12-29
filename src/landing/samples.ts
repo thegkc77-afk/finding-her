@@ -28,11 +28,11 @@ const bouquet = (parts: Partial<Bouquet>): Bouquet => ({
 export const SAMPLES: Sample[] = [
     {
         id: 'sorry',
-        for: 'Meera',
+        for: 'Saniya',
         tag: 'The one you send after a fight',
         blurb: 'Red roses, cream paper, a note that says the small true thing.',
         bouquet: bouquet({
-            to: 'Meera',
+            to: 'Saniya',
             from: 'Aarav',
             paper: 'cream',
             ribbon: 'ruby',
@@ -52,11 +52,11 @@ export const SAMPLES: Sample[] = [
     },
     {
         id: 'monday',
-        for: 'Niki',
+        for: 'Kiran',
         tag: 'The good morning one',
         blurb: 'Sunflowers and daisies in kraft paper. For a Monday that needs it.',
         bouquet: bouquet({
-            to: 'Niki',
+            to: 'Kiran',
             from: 'Gautam',
             paper: 'kraft',
             ribbon: 'gold',
@@ -76,11 +76,11 @@ export const SAMPLES: Sample[] = [
     },
     {
         id: 'justbecause',
-        for: 'Riya',
+        for: 'Maurya',
         tag: 'The just-because one',
         blurb: 'Lavender, hydrangea and a line about nothing in particular.',
         bouquet: bouquet({
-            to: 'Riya',
+            to: 'Maurya',
             from: 'Kabir',
             paper: 'lilac',
             ribbon: 'ivory',
@@ -95,6 +95,30 @@ export const SAMPLES: Sample[] = [
                 ['lavender', 122, 70, -6, 1.02],
                 ['lavender', 178, 68, 6, 1.02],
                 ['babysbreath', 150, 52, 0, 1],
+            ]),
+        }),
+    },
+    {
+        id: 'newyear',
+        for: 'Saniya',
+        tag: 'The New Year one',
+        blurb: 'Ivory wrap, gold ribbon, and a note about the year turning.',
+        bouquet: bouquet({
+            to: 'Saniya',
+            from: 'Aarav',
+            paper: 'ivory',
+            ribbon: 'gold',
+            occ: 'newyear',
+            msg: 'The year is turning, and the first thing I wanted it to say was your name.\n\nHappy New Year.',
+            stems: stems([
+                ['wheat', 92, 150, -30, 1.15],
+                ['olive', 208, 148, 30, 1.12],
+                ['eucalyptus', 150, 158, 0, 1.08],
+                ['gardenia', 118, 116, -12, 1.08],
+                ['lily', 182, 114, 12, 1.06],
+                ['dahlia', 150, 94, 0, 1.1],
+                ['babysbreath', 124, 68, -6, 1],
+                ['babysbreath', 178, 66, 6, 1],
             ]),
         }),
     },

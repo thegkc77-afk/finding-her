@@ -147,7 +147,7 @@ export function Bouquet({
                 </radialGradient>
             </defs>
 
-            <ellipse cx={150} cy={150} rx={134} ry={124} fill="url(#bq-glow)" />
+            <ellipse className="bq-glow" cx={150} cy={150} rx={134} ry={124} fill="url(#bq-glow)" />
 
             <g>
                 {stems.map((stem, index) => {

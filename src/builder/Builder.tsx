@@ -7,6 +7,7 @@ import { LIMITS, giftUrl } from '../lib/payload';
 import { occasionFromHash } from '../landing/occasions';
 import type { Bouquet as BouquetData, Stem } from '../lib/payload';
 import { preparePhoto } from '../lib/photo';
+import { shorten } from '../lib/short';
 import { Gift } from '../gift/Gift';
 import { Wordmark } from '../brand/Wordmark';
 import { Link } from '../lib/router';
@@ -61,19 +62,42 @@ export function Builder() {
     const [ribbon, setRibbon] = React.useState(preset ? preset.ribbon : 'ruby');
     const [to, setTo] = React.useState('');
     const [from, setFrom] = React.useState('');
-    const [msg, setMsg] = React.useState('');
+    const [msg, setMsg] = React.useState(preset?.msg ?? '');
+    const occ = preset ? preset.id : '';
     const [cap, setCap] = React.useState('');
     const [photo, setPhoto] = React.useState('');
     const [tab, setTab] = React.useState<Tab>('flowers');
     const [selected, setSelected] = React.useState<number | null>(null);
     const [link, setLink] = React.useState<string | null>(null);
+    const [short, setShort] = React.useState<string | null>(null);
+    const [shortState, setShortState] = React.useState<'idle' | 'busy' | 'ok' | 'fail'>('idle');
+    const linkRef = React.useRef<string | null>(null);
+    const clearLink = () => {
+        linkRef.current = null;
+        setLink(null);
+        setShort(null);
+        setShortState('idle');
+    };
     const [note, setNote] = React.useState('');
     const [preview, setPreview] = React.useState(false);
     const [photoBusy, setPhotoBusy] = React.useState(false);
+    const [photoPreview, setPhotoPreview] = React.useState('');
+    const previewUrl = React.useRef('');
+    const showPhoto = (url: string) => {
+        if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+        previewUrl.current = url.startsWith('blob:') ? url : '';
+        setPhotoPreview(url);
+    };
+    React.useEffect(
+        () => () => {
+            if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+        },
+        [],
+    );
     const [tone, setTone] = React.useState<Tone>('en');
     const shareRef = React.useRef<HTMLElement | null>(null);
 
-    const bouquet: BouquetData = { v: 1, to, from, msg, paper, ribbon, stems, cap, photo };
+    const bouquet: BouquetData = { v: 1, to, from, msg, paper, ribbon, stems, cap, photo, occ };
 
     const addFlower = (id: string) => {
         if (stems.length >= LIMITS.stems) {
@@ -83,68 +107,87 @@ export function Builder() {
         const spot = freeSpot(stems);
         setStems([...stems, { f: id, x: spot.x, y: spot.y, r: Math.round(Math.random() * 24 - 12), s: 0.95 }]);
         setNote('');
-        setLink(null);
+        clearLink();
     };
 
     const moveStem = (index: number, x: number, y: number) => {
         setStems((current) => current.map((stem, i) => (i === index ? { ...stem, x, y } : stem)));
-        setLink(null);
+        clearLink();
     };
 
     const removeSelected = () => {
         if (selected === null) return;
         setStems(stems.filter((_, i) => i !== selected));
         setSelected(null);
-        setLink(null);
+        clearLink();
     };
 
     const takePhoto = async (file: File | null) => {
         if (!file) return;
-        if (!file.type.startsWith('image/')) {
-            setNote('That file is not an image.');
-            return;
-        }
-        setPhotoBusy(true);
         setNote('');
+        // show the picked photo straight away, before any decoding work
+        showPhoto(URL.createObjectURL(file));
+        setPhotoBusy(true);
         try {
             const prepared = await preparePhoto(file, LIMITS.photoChars);
-            setPhoto(prepared.dataUrl);
-            setLink(null);
             if (prepared.chars > LIMITS.photoChars) {
-                setNote('That photo could not be squeezed small enough for a link. Try a simpler one, or send without it.');
+                setPhoto('');
+                showPhoto('');
+                setNote(
+                    'That photo is too big to travel inside a link, even shrunk. Try a smaller photo, or send the bouquet without one.',
+                );
+                return;
             }
+            setPhoto(prepared.dataUrl);
+            showPhoto(prepared.dataUrl);
+            clearLink();
         } catch (error) {
-            setNote(error instanceof Error ? error.message : 'The photo could not be prepared.');
+            setPhoto('');
+            showPhoto('');
+            setNote(error instanceof Error && error.message ? error.message : 'The photo could not be prepared.');
         } finally {
             setPhotoBusy(false);
         }
     };
 
-    const makeLink = () => {
+    const makeLink = async () => {
         if (stems.length === 0) {
             setNote('Add at least one flower first.');
             return;
         }
         const url = giftUrl(bouquet);
+        linkRef.current = url;
         setLink(url);
         setNote('');
+        setShort(null);
+        setShortState('busy');
         window.setTimeout(() => {
             shareRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 40);
+        const made = await shorten(url);
+        if (linkRef.current !== url) return;
+        if (made) {
+            setShort(made);
+            setShortState('ok');
+        } else {
+            setShortState('fail');
+        }
     };
 
     const selectedStem = selected !== null ? stems[selected] : null;
+
+    const primary = short ?? link;
 
     const message = React.useMemo(() => {
         const name = to.trim();
         const opener = name ? `${name}, ` : '';
         if (tone === 'hi') {
-            return `${opener}tumhare liye ek bouquet banaya hai. Kholna 🌸\n${link ?? ''}`.trim();
+            return `${opener}tumhare liye ek bouquet banaya hai. Kholna 🌸\n${primary ?? ''}`.trim();
         }
-        return `${opener}I made you something. Open it 🌸\n${link ?? ''}`.trim();
-    }, [tone, to, link]);
+        return `${opener}I made you something. Open it 🌸\n${primary ?? ''}`.trim();
+    }, [tone, to, primary]);
 
-    const shownMessage = link ? message.replace(link, `${link.slice(0, 46)}…${link.slice(-6)}`) : message;
+    const shownMessage = primary ? message.replace(primary, `${primary.slice(0, 46)}…${primary.slice(-6)}`) : message;
 
     if (preview) {
         return <Gift bouquet={bouquet} preview onExit={() => setPreview(false)} />;
@@ -192,7 +235,7 @@ export function Builder() {
                                 onClick={() => {
                                     setStems(STARTER);
                                     setSelected(null);
-                                    setLink(null);
+                                    clearLink();
                                 }}
                             >
                                 Start over
@@ -239,7 +282,7 @@ export function Builder() {
                                         aria-pressed={paper === item.id}
                                         onClick={() => {
                                             setPaper(item.id);
-                                            setLink(null);
+                                            clearLink();
                                         }}
                                     >
                                         <span
@@ -262,7 +305,7 @@ export function Builder() {
                                         aria-pressed={ribbon === item.id}
                                         onClick={() => {
                                             setRibbon(item.id);
-                                            setLink(null);
+                                            clearLink();
                                         }}
                                     >
                                         <span className="bq-swatch-dot is-ribbon" style={{ background: `linear-gradient(150deg, ${item.b}, ${item.a})` }} />
@@ -287,7 +330,7 @@ export function Builder() {
                                     placeholder="Her name"
                                     onChange={(event) => {
                                         setTo(event.target.value);
-                                        setLink(null);
+                                        clearLink();
                                     }}
                                 />
                             </label>
@@ -300,7 +343,7 @@ export function Builder() {
                                     placeholder="Your name"
                                     onChange={(event) => {
                                         setFrom(event.target.value);
-                                        setLink(null);
+                                        clearLink();
                                     }}
                                 />
                             </label>
@@ -318,7 +361,7 @@ export function Builder() {
                                 placeholder="Write what you want her to read when the bouquet opens."
                                 onChange={(event) => {
                                     setMsg(event.target.value);
-                                    setLink(null);
+                                    clearLink();
                                 }}
                             />
                         </label>
@@ -329,27 +372,32 @@ export function Builder() {
                                     type="file"
                                     accept="image/*"
                                     onChange={(event) => {
-                                        void takePhoto(event.target.files?.[0] ?? null);
+                                        const picked = event.target.files?.[0] ?? null;
+                                        // let the same photo be picked again after a failure
+                                        event.target.value = '';
+                                        void takePhoto(picked);
                                     }}
                                 />
                                 <span>{photoBusy ? 'Fitting the photo…' : photo ? 'Change the photo' : 'Add a photo'}</span>
                             </label>
-                            {photo ? (
+                            {photo || photoPreview ? (
                                 <button
                                     type="button"
                                     className="bq-mini-btn"
                                     onClick={() => {
                                         setPhoto('');
-                                        setLink(null);
+                                        showPhoto('');
+                                        setNote('');
+                                        clearLink();
                                     }}
                                 >
                                     Remove
                                 </button>
                             ) : null}
                         </div>
-                        {photo ? (
-                            <div className="bq-photo-preview">
-                                <img src={photo} alt="The photo that will sit in the bouquet" />
+                        {photo || photoPreview ? (
+                            <div className={`bq-photo-preview${photoBusy ? ' is-busy' : ''}`}>
+                                <img src={photoPreview || photo} alt="The photo that will sit in the bouquet" />
                                 <input
                                     className="bq-input"
                                     value={cap}
@@ -357,7 +405,7 @@ export function Builder() {
                                     placeholder="A line under the photo"
                                     onChange={(event) => {
                                         setCap(event.target.value);
-                                        setLink(null);
+                                        clearLink();
                                     }}
                                 />
                             </div>
@@ -387,13 +435,37 @@ export function Builder() {
                         {link ? (
                             <div className="bq-link-box">
                                 <div className="bq-link-head">
-                                    <span>Your link</span>
-                                    <span className="bq-link-size">{(link.length / 1024).toFixed(1)} KB</span>
+                                    <span>{short ? 'Your short link' : 'Your link'}</span>
+                                    <span className="bq-link-size">{primary ? `${primary.length} characters` : ''}</span>
                                 </div>
-                                <p className="bq-link">{link}</p>
+                                <p className="bq-link">{primary}</p>
                                 <div className="bq-link-actions">
-                                    <CopyButton text={link} label="Copy the link" />
+                                    <CopyButton text={primary ?? ''} label="Copy the link" />
+                                    {shortState === 'busy' ? <span className="bq-link-hint">Making a short link…</span> : null}
                                 </div>
+                                {shortState === 'fail' ? (
+                                    <p className="bq-fine">
+                                        A short link could not be made from this page, so this is the full link. It
+                                        opens exactly the same.{' '}
+                                        <a
+                                            className="bq-fine-link"
+                                            href={`https://is.gd/create.php?format=simple&url=${encodeURIComponent(link ?? '')}`}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
+                                            Make a short link in another tab
+                                        </a>
+                                    </p>
+                                ) : null}
+                                {short ? (
+                                    <details className="bq-full-link">
+                                        <summary>The full link</summary>
+                                        <p className="bq-link">{link}</p>
+                                        <div className="bq-link-actions">
+                                            <CopyButton text={link} label="Copy the full link" />
+                                        </div>
+                                    </details>
+                                ) : null}
 
                                 <div className="bq-msg">
                                     <div className="bq-msg-head">
@@ -418,7 +490,7 @@ export function Builder() {
                                     <p className="bq-msg-text">{shownMessage}</p>
                                     <div className="bq-link-actions">
                                         <CopyButton text={message} label="Copy the message with the link" />
-                                        {link.length < 2000 ? (
+                                        {primary && primary.length < 2000 ? (
                                             <a
                                                 className="bq-mini-btn"
                                                 href={`https://wa.me/?text=${encodeURIComponent(message)}`}

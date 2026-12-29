@@ -293,8 +293,8 @@ body {
 }
 .bq-photo-preview { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
 .bq-photo-preview img {
-    width: 74px;
-    height: 74px;
+    width: 96px;
+    height: 96px;
     object-fit: cover;
     border-radius: 6px;
     border: 5px solid #fffdf8;

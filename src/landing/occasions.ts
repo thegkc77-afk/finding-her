@@ -8,12 +8,33 @@ export type Occasion = {
     paper: string;
     ribbon: string;
     stems: Stem[];
+    /** a note the builder starts with, when the occasion deserves one */
+    msg?: string;
 };
 
 const stems = (rows: [string, number, number, number, number][]): Stem[] =>
     rows.map(([f, x, y, r, s]) => ({ f, x, y, r, s }));
 
 export const OCCASIONS: Occasion[] = [
+    {
+        id: 'newyear',
+        label: 'New Year',
+        note: 'Ivory wrap, gold ribbon, a line about the year turning',
+        icon: 'gardenia',
+        paper: 'ivory',
+        ribbon: 'gold',
+        msg: 'The year is turning, and the first thing I wanted it to say was your name.\n\nHappy New Year.',
+        stems: stems([
+            ['wheat', 92, 150, -30, 1.15],
+            ['olive', 208, 148, 30, 1.12],
+            ['eucalyptus', 150, 158, 0, 1.08],
+            ['gardenia', 118, 116, -12, 1.08],
+            ['lily', 182, 114, 12, 1.06],
+            ['dahlia', 150, 94, 0, 1.1],
+            ['babysbreath', 124, 68, -6, 1],
+            ['babysbreath', 178, 66, 6, 1],
+        ]),
+    },
     {
         id: 'romance',
         label: 'Romance',

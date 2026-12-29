@@ -25,7 +25,7 @@ function parse(): Route {
     const path = currentPath();
     const gift = GIFT_SEGMENT.exec(path);
     if (gift) return { kind: 'gift', payload: gift[1] };
-    if (/\/create\/?$/.test(path)) return { kind: 'create' };
+    if (/\/create\/?$/.test(path.split('?')[0])) return { kind: 'create' };
     return { kind: 'home' };
 }
 

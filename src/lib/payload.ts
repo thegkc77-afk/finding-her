@@ -1,4 +1,11 @@
 // The whole bouquet travels inside the link. No server, no account, no expiry.
+//
+// Two formats are understood on the way in:
+//   v2 (current) a packed binary: fixed field order, dictionary indexes for flowers,
+//                paper and ribbon, varints for the numbers, raw photo bytes.
+//   v1 (legacy)  a base64url of a JSON array. Links made before v2 still open.
+
+import { ALL, PAPERS, RIBBONS } from '../bouquet/catalog';
 
 export type Stem = {
     /** flower id from the catalogue */
@@ -23,6 +30,8 @@ export type Bouquet = {
     cap: string;
     /** data URI of the keepsake photo, or '' */
     photo: string;
+    /** occasion id the gift was made for, e.g. 'newyear'; '' for none */
+    occ?: string;
 };
 
 export const EMPTY: Bouquet = {
@@ -35,6 +44,7 @@ export const EMPTY: Bouquet = {
     stems: [],
     cap: '',
     photo: '',
+    occ: '',
 };
 
 export const LIMITS = {
@@ -42,8 +52,17 @@ export const LIMITS = {
     msg: 320,
     caption: 40,
     stems: 15,
-    photoChars: 4600,
+    photoChars: 2600,
 };
+
+const FLOWER_IDS = ALL.map((f) => f.id);
+const PAPER_IDS = PAPERS.map((p) => p.id);
+const RIBBON_IDS = RIBBONS.map((r) => r.id);
+
+const ESCAPE = 255;
+
+const MIME_TO_CODE: Record<string, number> = { 'image/webp': 1, 'image/jpeg': 2, 'image/png': 3 };
+const CODE_TO_MIME = ['', 'image/webp', 'image/jpeg', 'image/png'];
 
 function toB64(bytes: Uint8Array): string {
     let bin = '';
@@ -66,53 +85,268 @@ function fromB64(text: string): Uint8Array {
 const clampText = (value: unknown, max: number): string =>
     typeof value === 'string' ? value.slice(0, max) : '';
 
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+/* ---------- byte writer / reader ---------- */
+
+class Writer {
+    private buf: number[] = [];
+
+    u8(value: number): void {
+        this.buf.push(value & 0xff);
+    }
+
+    varint(value: number): void {
+        let v = Math.max(0, Math.round(value));
+        do {
+            const part = v & 0x7f;
+            v = Math.floor(v / 128);
+            this.buf.push(v > 0 ? part | 0x80 : part);
+        } while (v > 0);
+    }
+
+    zig(value: number): void {
+        const v = Math.round(value);
+        this.varint(v < 0 ? -v * 2 - 1 : v * 2);
+    }
+
+    str(text: string): void {
+        const bytes = encoder.encode(text);
+        this.varint(bytes.length);
+        for (let i = 0; i < bytes.length; i += 1) this.buf.push(bytes[i]);
+    }
+
+    raw(bytes: Uint8Array): void {
+        this.varint(bytes.length);
+        for (let i = 0; i < bytes.length; i += 1) this.buf.push(bytes[i]);
+    }
+
+    done(): Uint8Array {
+        return new Uint8Array(this.buf);
+    }
+}
+
+class Reader {
+    private at = 0;
+
+    constructor(private readonly bytes: Uint8Array) {}
+
+    get left(): number {
+        return this.bytes.length - this.at;
+    }
+
+    u8(): number {
+        if (this.at >= this.bytes.length) throw new Error('short payload');
+        return this.bytes[this.at++];
+    }
+
+    varint(): number {
+        let shift = 1;
+        let value = 0;
+        for (let i = 0; i < 5; i += 1) {
+            const byte = this.u8();
+            value += (byte & 0x7f) * shift;
+            if ((byte & 0x80) === 0) return value;
+            shift *= 128;
+        }
+        throw new Error('bad varint');
+    }
+
+    zig(): number {
+        const v = this.varint();
+        return v % 2 === 1 ? -(v + 1) / 2 : v / 2;
+    }
+
+    str(max: number): string {
+        const length = this.varint();
+        if (length > this.left) throw new Error('short string');
+        const slice = this.bytes.subarray(this.at, this.at + length);
+        this.at += length;
+        return decoder.decode(slice).slice(0, max);
+    }
+
+    raw(): Uint8Array {
+        const length = this.varint();
+        if (length > this.left) throw new Error('short blob');
+        const slice = this.bytes.subarray(this.at, this.at + length);
+        this.at += length;
+        return slice;
+    }
+}
+
+/* ---------- photo helpers ---------- */
+
+function photoToBytes(dataUrl: string): { code: number; bytes: Uint8Array } | null {
+    const match = /^data:([^;,]+);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl.trim());
+    if (!match) return null;
+    const code = MIME_TO_CODE[match[1]] ?? 2;
+    try {
+        const bin = atob(match[2]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        return bytes.length > 0 ? { code, bytes } : null;
+    } catch {
+        return null;
+    }
+}
+
+function bytesToPhoto(code: number, bytes: Uint8Array): string {
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)) as unknown as number[]);
+    }
+    return `data:${CODE_TO_MIME[code] ?? 'image/jpeg'};base64,${btoa(bin)}`;
+}
+
+/* ---------- encode ---------- */
+
+const FLAGS = { photo: 1, cap: 2 };
+
+function encodeV2(b: Bouquet): string {
+    const w = new Writer();
+    w.u8(2);
+
+    const photo = b.photo ? photoToBytes(b.photo) : null;
+    const cap = clampText(b.cap, LIMITS.caption);
+    w.u8((photo ? FLAGS.photo : 0) | (cap ? FLAGS.cap : 0));
+
+    w.str(clampText(b.to, LIMITS.name));
+    w.str(clampText(b.from, LIMITS.name));
+    w.str(clampText(b.msg, LIMITS.msg));
+
+    const paperIndex = PAPER_IDS.indexOf(b.paper);
+    if (paperIndex >= 0) w.u8(paperIndex);
+    else {
+        w.u8(ESCAPE);
+        w.str(clampText(b.paper, 20));
+    }
+
+    const ribbonIndex = RIBBON_IDS.indexOf(b.ribbon);
+    if (ribbonIndex >= 0) w.u8(ribbonIndex);
+    else {
+        w.u8(ESCAPE);
+        w.str(clampText(b.ribbon, 20));
+    }
+
+    w.str(clampText(b.occ ?? '', 16));
+
+    const stems = b.stems.slice(0, LIMITS.stems);
+    w.varint(stems.length);
+    for (const stem of stems) {
+        const flowerIndex = FLOWER_IDS.indexOf(stem.f);
+        if (flowerIndex >= 0) w.u8(flowerIndex);
+        else {
+            w.u8(ESCAPE);
+            w.str(String(stem.f).slice(0, 24));
+        }
+        w.varint(Math.max(0, Math.round(stem.x)));
+        w.varint(Math.max(0, Math.round(stem.y)));
+        w.zig(Math.round(stem.r));
+        w.varint(Math.max(0, Math.round(stem.s * 100)));
+    }
+
+    if (cap) w.str(cap);
+    if (photo) {
+        w.u8(photo.code);
+        w.raw(photo.bytes);
+    }
+
+    return toB64(w.done());
+}
+
+/* ---------- decode ---------- */
+
+function decodeV2(bytes: Uint8Array): Bouquet | null {
+    const r = new Reader(bytes);
+    if (r.u8() !== 2) return null;
+    const flags = r.u8();
+
+    const to = r.str(LIMITS.name);
+    const from = r.str(LIMITS.name);
+    const msg = r.str(LIMITS.msg);
+
+    const readKey = (ids: string[], fallback: string): string => {
+        const index = r.u8();
+        if (index === ESCAPE) return r.str(20) || fallback;
+        return ids[index] ?? fallback;
+    };
+    const paper = readKey(PAPER_IDS, 'cream');
+    const ribbon = readKey(RIBBON_IDS, 'ruby');
+    const occ = r.str(16);
+
+    const count = Math.min(r.varint(), LIMITS.stems);
+    const stems: Stem[] = [];
+    for (let i = 0; i < count; i += 1) {
+        const index = r.u8();
+        const f = index === ESCAPE ? r.str(24) : FLOWER_IDS[index];
+        const x = r.varint();
+        const y = r.varint();
+        const rot = r.zig();
+        const scale = r.varint();
+        if (f) stems.push({ f, x, y, r: rot, s: (scale || 100) / 100 });
+    }
+
+    const cap = flags & FLAGS.cap ? r.str(LIMITS.caption) : '';
+
+    let photo = '';
+    if (flags & FLAGS.photo) {
+        const code = r.u8();
+        const bytes = r.raw();
+        if (bytes.length > 0 && bytes.length < 60000) photo = bytesToPhoto(code, bytes);
+    }
+
+    return { v: 1, to, from, msg, paper, ribbon, stems, cap, photo, occ };
+}
+
+function decodeV1(raw: string): Bouquet | null {
+    const parsed = JSON.parse(decoder.decode(fromB64(raw)));
+    if (!Array.isArray(parsed) || parsed[0] !== 1) return null;
+    const stems: Stem[] = Array.isArray(parsed[6])
+        ? parsed[6]
+              .slice(0, LIMITS.stems)
+              .map((row: unknown) => {
+                  const [f, x, y, r, s] = row as [string, number, number, number, number];
+                  return {
+                      f: String(f),
+                      x: Number(x) || 0,
+                      y: Number(y) || 0,
+                      r: Number(r) || 0,
+                      s: (Number(s) || 100) / 100,
+                  };
+              })
+              .filter((stem: Stem) => typeof stem.f === 'string' && stem.f.length > 0)
+        : [];
+    return {
+        v: 1,
+        to: clampText(parsed[1], LIMITS.name),
+        from: clampText(parsed[2], LIMITS.name),
+        msg: clampText(parsed[3], LIMITS.msg),
+        paper: clampText(parsed[4], 20) || 'cream',
+        ribbon: clampText(parsed[5], 20) || 'ruby',
+        stems,
+        cap: clampText(parsed[7], LIMITS.caption),
+        photo: clampText(parsed[8], 20000),
+        occ: '',
+    };
+}
+
 /** Pack a bouquet into a URL-safe string. */
 export function encode(b: Bouquet): string {
-    const packed = [
-        1,
-        b.to,
-        b.from,
-        b.msg,
-        b.paper,
-        b.ribbon,
-        b.stems.map((s) => [s.f, Math.round(s.x), Math.round(s.y), Math.round(s.r), Math.round(s.s * 100)]),
-        b.cap,
-        b.photo,
-    ];
-    return toB64(new TextEncoder().encode(JSON.stringify(packed)));
+    return encodeV2(b);
 }
 
 /** Read a bouquet back. Returns null for anything that is not ours. */
 export function decode(raw: string): Bouquet | null {
     try {
-        const parsed = JSON.parse(new TextDecoder().decode(fromB64(raw)));
-        if (!Array.isArray(parsed) || parsed[0] !== 1) return null;
-        const stems: Stem[] = Array.isArray(parsed[6])
-            ? parsed[6]
-                  .slice(0, LIMITS.stems)
-                  .map((row: unknown) => {
-                      const [f, x, y, r, s] = row as [string, number, number, number, number];
-                      return {
-                          f: String(f),
-                          x: Number(x) || 0,
-                          y: Number(y) || 0,
-                          r: Number(r) || 0,
-                          s: (Number(s) || 100) / 100,
-                      };
-                  })
-                  .filter((stem: Stem) => typeof stem.f === 'string' && stem.f.length > 0)
-            : [];
-        return {
-            v: 1,
-            to: clampText(parsed[1], LIMITS.name),
-            from: clampText(parsed[2], LIMITS.name),
-            msg: clampText(parsed[3], LIMITS.msg),
-            paper: clampText(parsed[4], 20) || 'cream',
-            ribbon: clampText(parsed[5], 20) || 'ruby',
-            stems,
-            cap: clampText(parsed[7], LIMITS.caption),
-            photo: clampText(parsed[8], 20000),
-        };
+        const bytes = fromB64(raw);
+        if (bytes.length > 0 && bytes[0] === 2) return decodeV2(bytes);
+    } catch {
+        /* fall through to the legacy format */
+    }
+    try {
+        return decodeV1(raw);
     } catch {
         return null;
     }
