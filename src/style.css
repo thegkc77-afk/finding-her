@@ -1030,8 +1030,10 @@ body {
 /* keepsake */
 .fh-keep-scene {
     flex: 1; display: flex; flex-direction: column; align-items: center;
-    gap: 16px; text-align: center; padding: 10px 0 24px;
+    gap: 16px; text-align: center; padding: 10px 2px 24px;
 }
+.fh-gift { padding-inline: 18px; }
+@media (max-width: 400px) { .fh-gift { padding-inline: 16px; } }
 .fh-keep-kicker { margin: 0; font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; color: #9a5568; }
 .fh-keep-title {
     margin: 0; font-family: var(--fh-serif, 'Cormorant Garamond', serif);
