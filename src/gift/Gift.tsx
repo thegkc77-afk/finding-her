@@ -1,27 +1,55 @@
 import React from 'react';
-import { Bouquet } from '../bouquet/Bouquet';
+import giftPhoto from '../photos/bouquets/gift.jpg';
 import type { Bouquet as BouquetData } from '../lib/payload';
 import { Wordmark } from '../brand/Wordmark';
 import { Link } from '../lib/router';
 
+/**
+ * The page the recipient opens.
+ *
+ * sealed  -> envelope on paper, "Someone made something for you", tap to open
+ * bouquet -> a photograph of a real bouquet; some blooms carry a line of the
+ *            sender's note. Tap a bloom, read it, the dashes fill in.
+ * keepsake-> "One more thing", the full note, and a way to send one back.
+ */
+
+const SPOTS: { x: number; y: number }[] = [
+    { x: 0.47, y: 0.42 },
+    { x: 0.24, y: 0.14 },
+    { x: 0.82, y: 0.58 },
+    { x: 0.2, y: 0.54 },
+    { x: 0.52, y: 0.2 },
+    { x: 0.5, y: 0.78 },
+];
+
 const COPY = {
     en: {
-        open: 'Tap to open',
-        again: 'Open it again',
-        skip: 'Skip ahead',
-        back: 'Back to editing',
         waiting: 'A bouquet is waiting for you',
+        open: 'Tap to open',
+        hint: 'Tap a flower — some of them have something to say.',
+        enough: "I've seen enough — continue",
+        more: 'One more thing…',
+        keep: 'Keep this bouquet. Come back whenever you need a little reminder.',
+        back: 'Send something back',
+        again: 'Open it again',
+        from: 'from',
+        found: 'found',
     },
     hi: {
-        open: 'Kholne ke liye tap karo',
-        again: 'Dobara kholo',
-        skip: 'Aage badho',
-        back: 'Wapas editing me',
         waiting: 'Ek bouquet tumhara intezaar kar raha hai',
+        open: 'Kholne ke liye tap karo',
+        hint: 'Kisi phool ko tap karo — kuch ke paas kehne ke liye kuch hai.',
+        enough: 'Bas, aage badho',
+        more: 'Ek baat aur…',
+        keep: 'Is bouquet ko rakh lo. Jab bhi yaad dilana ho, wapas aa jao.',
+        back: 'Kuch wapas bhejo',
+        again: 'Dobara kholo',
+        from: 'from',
+        found: 'mile',
     },
 };
 
-type Phase = 'sealed' | 'bloom' | 'open';
+type Phase = 'sealed' | 'bouquet' | 'keepsake';
 
 export function Gift({
     bouquet,
@@ -33,161 +61,145 @@ export function Gift({
     preview?: boolean;
 }) {
     const [phase, setPhase] = React.useState<Phase>('sealed');
-    const [photoOk, setPhotoOk] = React.useState(true);
-    const isNewYear = bouquet.occ === 'newyear';
     const [lang, setLang] = React.useState<'en' | 'hi'>('en');
-    const timers = React.useRef<number[]>([]);
+    const [photoOk, setPhotoOk] = React.useState(true);
+    const [found, setFound] = React.useState<number[]>([]);
+    const [open, setOpen] = React.useState<number | null>(null);
     const copy = COPY[lang];
 
-    const reduced = React.useMemo(() => {
-        if (typeof window === 'undefined' || !window.matchMedia) return false;
-        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    }, []);
+    // The sender's own words, split into the lines a bloom can carry.
+    // Nothing here is invented: if there is one sentence, one bloom speaks.
+    const lines = React.useMemo(() => {
+        const raw = (bouquet.msg || '').trim();
+        if (!raw) return [] as string[];
+        const parts = raw
+            .split(/\n+/)
+            .flatMap((p) => p.split(/(?<=[.!?…])\s+/))
+            .map((s) => s.trim())
+            .filter(Boolean);
+        return parts.length ? parts : [raw];
+    }, [bouquet.msg]);
 
-    React.useEffect(() => () => {
-        timers.current.forEach((id) => window.clearTimeout(id));
-    }, []);
+    const spots = React.useMemo(() => SPOTS.slice(0, Math.max(1, Math.min(SPOTS.length, lines.length))), [lines.length]);
+    const allFound = found.length >= spots.length;
 
-    const clearTimers = () => {
-        timers.current.forEach((id) => window.clearTimeout(id));
-        timers.current = [];
-    };
-
-    const start = () => {
-        clearTimers();
-        if (reduced) {
-            setPhase('open');
-            return;
-        }
-        setPhase('bloom');
-        const total = 260 + bouquet.stems.length * 230 + 1000;
-        timers.current.push(window.setTimeout(() => setPhase('open'), total));
-    };
-
-    const replay = () => {
-        clearTimers();
-        setPhase('sealed');
+    const tap = (i: number) => {
+        setOpen(i);
+        setFound((f) => (f.includes(i) ? f : [...f, i]));
     };
 
     const forLine = bouquet.to ? `For ${bouquet.to}` : 'For you';
-    const fromLine = bouquet.from ? `from ${bouquet.from}` : '';
 
     return (
-        <div className={`bq-gift${preview ? ' is-preview' : ''}${isNewYear ? ' bq-gift--ny' : ''}`}>
-            {isNewYear ? (
-                <p className="bq-ny-band">
-                    <span>Happy New Year</span>
-                </p>
-            ) : null}
-            <div className="bq-gift-bar">
-                <p className="bq-gift-for">
-                    {phase === 'sealed' ? copy.waiting : forLine}
-                    {phase !== 'sealed' && fromLine ? <span className="bq-gift-from">, {fromLine}</span> : null}
-                </p>
+        <div className={`fh-gift${preview ? ' is-preview' : ''}`}>
+            <div className="fh-gift-top">
+                <Link to="/" className="fh-gift-close" aria-label="Close">
+                    ×
+                </Link>
+                <span className="fh-gift-topline">{phase === 'sealed' ? forLine : bouquet.occ ? 'A bouquet' : 'For you'}</span>
                 <button
                     type="button"
-                    className="bq-lang"
+                    className="fh-gift-lang"
                     onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}
                     aria-label="Change the words on this page"
                 >
-                    {lang === 'en' ? 'EN' : 'Hinglish'}
+                    {lang === 'en' ? 'EN' : 'HI'}
                 </button>
             </div>
 
             {phase === 'sealed' ? (
-                <div className="bq-sealed-wrap">
-                    <button type="button" className="bq-sealed" onClick={start} aria-label={copy.open}>
-                        <span className="bq-sealed-inner">
-                            <span className="bq-sealed-flap" />
-                            <span className="bq-sealed-seal">
-                                <svg viewBox="-16 -16 32 32" aria-hidden="true">
-                                    <g fill="none" stroke="#f8e9d4" strokeWidth="1.5" strokeLinecap="round">
-                                        <circle r="4.2" />
-                                        {[0, 60, 120, 180, 240, 300].map((angle) => (
-                                            <path
-                                                key={angle}
-                                                d="M0,-5.4 C-3.4,-8 -3.4,-13 0,-14 C3.4,-13 3.4,-8 0,-5.4 Z"
-                                                transform={`rotate(${angle})`}
-                                            />
-                                        ))}
-                                    </g>
-                                </svg>
-                            </span>
-                            <span className="bq-sealed-to">{forLine}</span>
-                            {bouquet.from ? <span className="bq-sealed-from">from {bouquet.from}</span> : null}
-                            <span className="bq-sealed-hint">{copy.open}</span>
+                <div className="fh-seal-scene">
+                    <p className="fh-seal-kicker">{forLine}</p>
+                    <h1 className="fh-seal-title">Someone made something for you.</h1>
+                    <button type="button" className="fh-envelope" onClick={() => setPhase('bouquet')} aria-label={copy.open}>
+                        <span className="fh-envelope-flap" />
+                        <span className="fh-envelope-seal">
+                            <svg viewBox="-16 -16 32 32" aria-hidden="true">
+                                <g fill="none" stroke="#f6e3c8" strokeWidth="1.4" strokeLinecap="round">
+                                    <circle r="4" />
+                                    {[0, 60, 120, 180, 240, 300].map((a) => (
+                                        <path key={a} d="M0,-5.2 C-3.2,-7.8 -3.2,-12.6 0,-13.6 C3.2,-12.6 3.2,-7.8 0,-5.2 Z" transform={`rotate(${a})`} />
+                                    ))}
+                                </g>
+                            </svg>
                         </span>
+                        <span className="fh-envelope-name">{bouquet.from ? `from ${bouquet.from}` : copy.waiting}</span>
+                        <span className="fh-envelope-hint">{copy.open}</span>
                     </button>
-                    {preview ? (
-                        <div className="bq-preview-foot">
-                            <button type="button" className="bq-mini-btn" onClick={onExit}>
-                                {copy.back}
+                    <p className="fh-seal-note">{copy.waiting}</p>
+                </div>
+            ) : null}
+
+            {phase === 'bouquet' ? (
+                <div className="fh-bouquet-scene">
+                    <p className="fh-script">{copy.hint}</p>
+                    <div className="fh-photo-wrap">
+                        <img src={giftPhoto} alt="A bouquet of deep red roses" className="fh-photo" />
+                        {spots.map((s, i) => (
+                            <button
+                                key={i}
+                                type="button"
+                                className={`fh-spot${found.includes(i) ? ' is-found' : ''}${open === i ? ' is-open' : ''}`}
+                                style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%` }}
+                                onClick={() => tap(i)}
+                                aria-label={found.includes(i) ? 'Read this again' : 'Open this flower'}
+                            >
+                                <span className="fh-spot-dot" />
                             </button>
-                            <span className="bq-preview-note">Preview · this is exactly what she sees</span>
-                        </div>
-                    ) : null}
-                </div>
-            ) : (
-                <div className={`bq-gift-body${phase === 'open' ? ' is-open' : ''}`}>
-                    <div className="bq-gift-left">
-                    <div className={`bq-gift-stage${phase === 'open' ? ' is-open' : ''}`}>
-                        <Bouquet
-                            stems={bouquet.stems}
-                            paper={bouquet.paper}
-                            ribbon={bouquet.ribbon}
-                            animate={phase === 'bloom'}
-                        />
+                        ))}
                     </div>
 
-                    {phase === 'bloom' ? (
-                        <button type="button" className="bq-skip" onClick={() => { clearTimers(); setPhase('open'); }}>
-                            {copy.skip}
+                    <div className="fh-dashes" aria-hidden="true">
+                        {spots.map((_, i) => (
+                            <span key={i} className={found.includes(i) ? 'is-on' : ''} />
+                        ))}
+                        <em>
+                            {found.length} / {spots.length} {copy.found}
+                        </em>
+                    </div>
+
+                    <div className={`fh-bloom-note${open !== null ? ' is-visible' : ''}`} aria-live="polite">
+                        {open !== null ? <p>{lines[open]}</p> : null}
+                    </div>
+
+                    <button type="button" className="fh-cta" onClick={() => setPhase('keepsake')}>
+                        {copy.enough}
+                    </button>
+                </div>
+            ) : null}
+
+            {phase === 'keepsake' ? (
+                <div className="fh-keep-scene">
+                    <p className="fh-keep-kicker">{copy.more}</p>
+                    <h2 className="fh-keep-title">{copy.keep}</h2>
+
+                    {bouquet.photo && photoOk ? (
+                        <figure className="fh-keep-photo">
+                            <img src={bouquet.photo} alt="A photo kept with this bouquet" onError={() => setPhotoOk(false)} />
+                            {bouquet.cap ? <figcaption>{bouquet.cap}</figcaption> : null}
+                        </figure>
+                    ) : null}
+
+                    <div className="fh-keep-letter">
+                        {bouquet.msg ? <p>{bouquet.msg}</p> : null}
+                        {bouquet.from ? <span>— {bouquet.from}</span> : null}
+                    </div>
+
+                    <div className="fh-keep-foot">
+                        <Link to="/create" className="fh-cta">
+                            {copy.back}
+                        </Link>
+                        <button type="button" className="fh-ghost" onClick={() => { setPhase('sealed'); setFound([]); setOpen(null); }}>
+                            {copy.again}
                         </button>
-                    ) : null}
                     </div>
-
-                    {phase === 'open' ? (
-                        <div className="bq-reveal">
-                            {bouquet.photo && photoOk ? (
-                                <figure className="bq-polaroid">
-                                    <img
-                                        src={bouquet.photo}
-                                        alt="A photo kept with this bouquet"
-                                        onError={() => setPhotoOk(false)}
-                                    />
-                                    {bouquet.cap ? <figcaption>{bouquet.cap}</figcaption> : null}
-                                </figure>
-                            ) : null}
-
-                            <div className="bq-letter">
-                                {bouquet.msg ? <p className="bq-letter-text">{bouquet.msg}</p> : null}
-                                {bouquet.from ? <p className="bq-letter-sign">— {bouquet.from}</p> : null}
-                            </div>
-
-                            <div className="bq-reveal-foot">
-                                <button type="button" className="bq-mini-btn" onClick={replay}>
-                                    {copy.again}
-                                </button>
-                                {onExit ? (
-                                    <button type="button" className="bq-mini-btn" onClick={onExit}>
-                                        {copy.back}
-                                    </button>
-                                ) : null}
-                            </div>
-                            {preview ? <p className="bq-preview-note">Preview · this is exactly what she sees</p> : null}
-                        </div>
-                    ) : null}
+                    {preview ? <p className="fh-preview-note">Preview · this is exactly what she sees</p> : null}
                 </div>
-            )}
+            ) : null}
 
-            <footer className="bq-gift-foot">
-                {preview ? (
-                    <Wordmark tone="cream" />
-                ) : (
-                    <Link to="/" className="bq-back">
-                        <Wordmark tone="cream" />
-                    </Link>
-                )}
+            <footer className="fh-gift-foot">
+                <Wordmark tone="cream" />
+                {allFound && phase === 'bouquet' ? <span className="fh-gift-allfound">You found them all</span> : null}
             </footer>
         </div>
     );

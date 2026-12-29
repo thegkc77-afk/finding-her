@@ -869,3 +869,201 @@ body {
 .bq-gift.is-preview .bq-sealed-wrap { padding: 14px 0 22px; }
 .bq-gift.is-preview .bq-sealed-inner { width: min(276px, 72vw); padding: 20px 22px 24px; }
 .bq-gift.is-preview .bq-sealed-to { font-size: 24px; }
+
+/* ============================================================
+   GIFT PAGE — the tap-a-flower flow (cream paper, deep rose)
+   ============================================================ */
+.fh-gift {
+    --g-ink: #2e1c24;
+    --g-ink-2: rgba(46, 28, 36, 0.66);
+    --g-wine: #8b2740;
+    --g-cream: #fdf5ec;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: 0 18px 22px;
+    color: var(--g-ink);
+    font-family: var(--fh-sans, 'Plus Jakarta Sans', sans-serif);
+    background: radial-gradient(120% 80% at 50% -10%, #fff0e7 0%, #fdf5ec 42%, #fbf1ea 100%);
+}
+@media (min-width: 720px) {
+    .fh-gift { padding: 0 24px 28px; }
+    .fh-gift > * { width: 100%; max-width: 520px; margin-inline: auto; }
+}
+.fh-gift-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 14px 0 6px;
+}
+.fh-gift-close {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(46, 28, 36, 0.12);
+    color: var(--g-ink); font-size: 17px; line-height: 1; text-decoration: none;
+    box-shadow: 0 8px 18px -14px rgba(74, 30, 44, 0.7);
+}
+.fh-gift-topline {
+    font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: #9a5568;
+}
+.fh-gift-lang {
+    padding: 7px 12px; border-radius: 999px; font-size: 10px; letter-spacing: 0.16em;
+    background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(46, 28, 36, 0.12);
+    color: var(--g-ink); cursor: pointer;
+}
+
+/* sealed */
+.fh-seal-scene {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; text-align: center; padding: 8px 0 30px;
+}
+.fh-seal-kicker {
+    margin: 0; font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; color: #9a5568;
+}
+.fh-seal-title {
+    margin: 0; font-family: var(--fh-serif, 'Cormorant Garamond', serif);
+    font-size: clamp(30px, 8.6vw, 42px); line-height: 1.04; font-weight: 500; letter-spacing: -0.01em;
+}
+.fh-envelope {
+    position: relative; width: min(330px, 86vw); aspect-ratio: 1.34 / 1;
+    margin-top: 6px; padding: 0; cursor: pointer;
+    border: 1px solid #e8d6ba; border-radius: 12px;
+    background: linear-gradient(164deg, #fdf6ea 0%, #f6e8d2 62%, #f1dfc6 100%);
+    box-shadow: 0 30px 60px -34px rgba(74, 30, 44, 0.55), inset 0 1px 0 #fffdf8;
+    transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.24s ease;
+}
+.fh-envelope:hover { transform: translateY(-3px); box-shadow: 0 38px 66px -34px rgba(74, 30, 44, 0.6); }
+.fh-envelope:active { transform: translateY(0) scale(0.995); }
+.fh-envelope-flap {
+    position: absolute; inset: 0 0 auto 0; height: 62%;
+    background: linear-gradient(180deg, #fbf2e2, #f4e6cf);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    border-radius: 12px 12px 0 0;
+    box-shadow: inset 0 -1px 0 rgba(150, 120, 88, 0.16);
+}
+.fh-envelope-seal {
+    position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%);
+    width: 54px; height: 54px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 34% 28%, #e8c274 0%, #c9a24f 55%, #a9853a 100%);
+    box-shadow: 0 10px 20px -10px rgba(120, 88, 40, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+}
+.fh-envelope-seal svg { width: 34px; height: 34px; }
+.fh-envelope-name {
+    position: absolute; left: 0; right: 0; bottom: 40px;
+    font-family: 'Kalam', cursive; font-size: 17px; color: #6b4530;
+}
+.fh-envelope-hint {
+    position: absolute; left: 0; right: 0; bottom: 16px;
+    font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase; color: #9a7a58;
+}
+.fh-seal-note { margin: 4px 0 0; font-size: 12.5px; color: var(--g-ink-2); }
+
+/* bouquet with blooms that speak */
+.fh-bouquet-scene { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 4px 0 8px; }
+.fh-script {
+    margin: 0; text-align: center; font-family: 'Kalam', cursive;
+    font-size: 15px; line-height: 1.35; color: #8a4a5c;
+}
+.fh-photo-wrap {
+    position: relative; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 34px 64px -42px rgba(74, 30, 44, 0.7);
+    animation: fhRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fh-photo { display: block; width: 100%; height: auto; }
+.fh-spot {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 46px; height: 46px; border: 0; padding: 0; background: transparent;
+    display: grid; place-items: center; cursor: pointer;
+}
+.fh-spot-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: rgba(255, 248, 240, 0.94);
+    box-shadow: 0 0 0 4px rgba(255, 248, 240, 0.3), 0 2px 10px rgba(74, 30, 44, 0.45);
+    animation: fhSpotPulse 2.8s ease-in-out infinite;
+}
+.fh-spot.is-found .fh-spot-dot {
+    background: #f2c39b; animation: none;
+    box-shadow: 0 0 0 3px rgba(242, 195, 155, 0.4), 0 2px 10px rgba(74, 30, 44, 0.4);
+}
+.fh-spot.is-open .fh-spot-dot { background: #fff6ea; box-shadow: 0 0 0 6px rgba(255, 246, 234, 0.45); }
+@keyframes fhSpotPulse {
+    0%, 100% { transform: scale(1); opacity: 0.92; }
+    50% { transform: scale(1.35); opacity: 1; }
+}
+.fh-dashes { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.fh-dashes span { width: 26px; height: 3px; border-radius: 2px; background: rgba(46, 28, 36, 0.15); }
+.fh-dashes span.is-on { background: var(--g-wine); }
+.fh-dashes em {
+    margin-left: 8px; font-style: normal; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase; color: rgba(46, 28, 36, 0.45);
+}
+.fh-bloom-note {
+    min-height: 74px; display: grid; place-items: center; text-align: center;
+    opacity: 0; transform: translateY(6px);
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fh-bloom-note.is-visible { opacity: 1; transform: none; }
+.fh-bloom-note p {
+    margin: 0; padding: 14px 18px; border-radius: 16px;
+    background: #fffdf9; border: 1px solid rgba(46, 28, 36, 0.07);
+    box-shadow: 0 18px 34px -28px rgba(74, 30, 44, 0.7);
+    font-family: var(--fh-serif, 'Cormorant Garamond', serif);
+    font-size: 19px; line-height: 1.35; color: var(--g-ink);
+}
+.fh-cta {
+    display: inline-flex; align-items: center; justify-content: center;
+    align-self: center; min-width: 240px; padding: 15px 26px;
+    border: 0; border-radius: 999px; cursor: pointer; text-decoration: none;
+    font-size: 14px; font-weight: 600; letter-spacing: 0.01em; color: #fff6f2;
+    background: linear-gradient(168deg, #8b2740 0%, #6f1f33 100%);
+    box-shadow: 0 18px 34px -18px rgba(111, 31, 51, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: transform 0.14s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.24s ease;
+}
+.fh-cta:hover { background: linear-gradient(168deg, #9b2f4a 0%, #7a2439 100%); transform: translateY(-1px); }
+.fh-cta:active { transform: translateY(0) scale(0.99); }
+.fh-ghost {
+    padding: 13px 22px; border-radius: 999px; cursor: pointer;
+    background: #fff; color: var(--g-ink); font-size: 13px;
+    border: 1px solid rgba(46, 28, 36, 0.14);
+}
+
+/* keepsake */
+.fh-keep-scene {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 16px; text-align: center; padding: 10px 0 24px;
+}
+.fh-keep-kicker { margin: 0; font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; color: #9a5568; }
+.fh-keep-title {
+    margin: 0; font-family: var(--fh-serif, 'Cormorant Garamond', serif);
+    font-size: clamp(26px, 7.4vw, 34px); line-height: 1.1; font-weight: 500; max-width: 22ch;
+}
+.fh-keep-letter {
+    width: 100%; padding: 20px 20px 18px; border-radius: 18px; text-align: left;
+    background: #fffdf9; border: 1px solid rgba(46, 28, 36, 0.07);
+    box-shadow: 0 26px 50px -40px rgba(74, 30, 44, 0.7);
+}
+.fh-keep-letter p {
+    margin: 0; font-family: var(--fh-serif, 'Cormorant Garamond', serif);
+    font-size: 19px; line-height: 1.45; white-space: pre-wrap;
+}
+.fh-keep-letter span {
+    display: block; margin-top: 12px; font-family: 'Kalam', cursive; font-size: 15px; color: #8a4a5c;
+}
+.fh-keep-photo { margin: 0; width: 100%; }
+.fh-keep-photo img {
+    width: 100%; border-radius: 14px; display: block;
+    box-shadow: 0 20px 40px -30px rgba(74, 30, 44, 0.7);
+}
+.fh-keep-photo figcaption {
+    margin-top: 8px; font-family: 'Kalam', cursive; font-size: 14px; color: #8a4a5c;
+}
+.fh-keep-foot { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.fh-preview-note { margin: 0; font-size: 11px; color: rgba(46, 28, 36, 0.4); }
+.fh-gift-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding-top: 18px; color: rgba(46, 28, 36, 0.45);
+}
+.fh-gift-allfound { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) {
+    .fh-spot-dot { animation: none; }
+    .fh-photo-wrap { animation: none; }
+}
