@@ -1168,3 +1168,13 @@ body {
     background: #7d1f3d;
     box-shadow: 0 0 0 3px rgba(255, 248, 240, 0.55), 0 2px 8px rgba(60, 12, 28, 0.45);
 }
+
+/* the page itself is cream, at every width; the column sits on it */
+body { background: #faf8f2; }
+@media (min-width: 1000px) {
+    .bq-app {
+        max-width: none; margin: 0; border-radius: 0; box-shadow: none;
+        background: var(--fh-cream);
+    }
+    .bq-header, .bq-work { max-width: 1180px; margin-left: auto; margin-right: auto; }
+}
