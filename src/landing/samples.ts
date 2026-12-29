@@ -77,7 +77,7 @@ export const SAMPLES: Sample[] = [
     {
         id: 'justbecause',
         for: 'Maurya',
-        tag: 'The just-because one',
+        tag: "The Valentine's one",
         blurb: 'Lavender, hydrangea and a line about nothing in particular.',
         bouquet: bouquet({
             to: 'Maurya',

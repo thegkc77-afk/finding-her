@@ -1,50 +1,62 @@
 # Finding Her
 
-A bouquet you send as a link. Pick the flowers, wrap them, write the note; she taps the link and the bouquet opens flower by flower, with your letter underneath.
+A digital bouquet you send as a link.
 
-Live: https://files.instinct.com/0e6iranbnak8-finding-her
+Pick the flowers, wrap them, write the note, and send her a link. She taps it, the envelope opens, and the bouquet builds itself flower by flower before her note appears. No signup, no price, nothing to install — the message and the occasion are the point, the bouquet is how it arrives.
 
-## What is in it
+**Live:** https://thegkc77-afk.github.io/finding-her/
 
-- **Landing page** (`/`) — what it is, three real example bouquets you can open, and how it works in three steps.
-- **Builder** (`/create`) — 21 hand-drawn flower types, 9 foliage, 14 wrap papers, 12 ribbons. Drag a stem to move it, tap to remove it. Add a photo if you want one inside the link.
-- **Preview** — see the reveal exactly as she will before you make the link.
-- **Share block** — the link, a copy button, and a line to paste into WhatsApp or Instagram with it (English or Hinglish).
-- **Gift** (`/g/<payload>`) — the sealed envelope, the tap, the bloom, the letter.
+- **Product spec:** [`PRD.md`](./PRD.md) — the purpose, the full flow, every section, the design system, the flower-art standard, the build rules, and what is next. Read it before changing anything.
+- **Image credits:** `CREDITS.md` (added with the photography pass) — source, author and licence for every photograph in the repo.
 
-Every flower, leaf, wrap and ribbon is drawn in SVG in this repo. There are no photos or bitmap art.
+## Stack
 
-## Run it
+React 18 + TypeScript + Vite 5. No backend, no database, no accounts: a gift is encoded into the link itself (`#/g/<payload>`), so there is nothing to host or expire.
+
+## Run it locally
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # static build in dist/
-npm run preview  # serve the build
+npm run dev          # http://localhost:5173/
 ```
 
-React 18 + TypeScript + Vite. No backend, no database, no accounts.
+Node 18+ and npm. `npm run dev` serves at the server root; production builds use the `/finding-her/` base path that GitHub Pages needs (see `vite.config.ts`).
 
-## How a gift link works
+```bash
+npm run build        # type-check-free Vite build into dist/
+npm run preview      # serve the built output locally
+```
 
-The whole bouquet — stems, wrap, ribbon, names, note and an optional small photo — is packed into the part of the URL after `/g/`. Nothing is stored on a server, so a link never expires and nobody needs an account to open it.
+## Deploy
 
-A long note makes a long link: a 74-character note produced a 560-character link. It still fits in a WhatsApp message, and the builder shows the link's size as you write.
+The site ships from **GitHub Pages**, source `main` → `/docs`, HTTPS enforced.
 
-Routes live in the URL hash (`#/`, `#/create`, `#/g/<payload>`) so one page serves all three; `vercel.json` rewrites deep paths back to `index.html`.
+`docs/` is committed build output. Publish a change with:
+
+```bash
+npm run build
+rm -rf docs && cp -r dist docs && touch docs/.nojekyll
+git add -A && git commit -m "…" && git push origin main
+```
+
+Pages rebuilds from `main` within a minute. Never hand-edit `docs/`, and keep `docs/.nojekyll` — without it Pages runs the output through Jekyll.
 
 ## Layout
 
 ```
-src/
-  landing/    landing page and the example bouquets
-  builder/    the builder, palette, preview and share block
-  gift/       the sealed envelope and the reveal
-  bouquet/    the drawing: catalog of flowers/foliage/paper/ribbon, Flower, Bouquet
-  lib/        payload packing, photo shrinking, hash router
-  brand/      the wordmark
-  photos/     social card image
-  fonts/      Kalam, bundled so the page needs no external font
+src/landing/     landing page, categories, seasonal panel, petals
+src/builder/     the bouquet builder
+src/gift/        the gift page the recipient opens
+src/bouquet/     flower art, bouquet composition, catalog (flowers, wraps, ribbons)
+src/lib/         hash router, gift payload encode/decode, photo downscale
+src/fonts/       self-hosted Cormorant Garamond, Plus Jakarta Sans, Kalam
+docs/            built output served by GitHub Pages
 ```
 
-`src/shims/instinct-files.tsx` is a local stand-in for the small platform package the hosted copy runs inside; `vite.config.ts` aliases that import to it so the app also runs on its own.
+## Rules this project holds itself to
+
+- No payment, checkout or price anywhere. Free end to end.
+- No accounts, no backend, no third-party services at runtime.
+- No branding other than the site's own.
+- Phone first: every screen is checked at 390px.
+- Bundled assets only — nothing hotlinked.
