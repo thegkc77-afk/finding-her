@@ -19,7 +19,7 @@ export const OCCASIONS: Occasion[] = [
     {
         id: 'newyear',
         label: 'New Year',
-        note: 'Ivory wrap, gold ribbon, a line about the year turning',
+        note: 'For the year turning over, and the person you want beside you in it',
         icon: 'gardenia',
         paper: 'ivory',
         ribbon: 'gold',
@@ -38,7 +38,7 @@ export const OCCASIONS: Occasion[] = [
     {
         id: 'valentines',
         label: "Valentine's",
-        note: 'Roses, peonies, a little lavender',
+        note: 'For the one day of the year that is only about her',
         icon: 'rose',
         paper: 'blush',
         ribbon: 'ruby',
@@ -54,7 +54,7 @@ export const OCCASIONS: Occasion[] = [
     {
         id: 'birthday',
         label: 'Birthday',
-        note: 'Sunflowers and marigold, all light',
+        note: 'For the birthday that should arrive with something bright',
         icon: 'sunflower',
         paper: 'honey',
         ribbon: 'gold',
@@ -70,7 +70,7 @@ export const OCCASIONS: Occasion[] = [
     {
         id: 'missing-you',
         label: 'Missing you',
-        note: 'Cherry blossom and camellia',
+        note: 'For the days you miss someone in the middle of nothing',
         icon: 'sakura',
         paper: 'rosewater',
         ribbon: 'blush',
@@ -86,7 +86,7 @@ export const OCCASIONS: Occasion[] = [
     {
         id: 'apology',
         label: 'Sorry',
-        note: 'Anemone, cream paper, no fuss',
+        note: 'For the apology that does not need a speech',
         icon: 'anemone',
         paper: 'cream',
         ribbon: 'ruby',
@@ -101,7 +101,7 @@ export const OCCASIONS: Occasion[] = [
     {
         id: 'thank-you',
         label: 'Thank you',
-        note: 'Hydrangea, sage wrap, quiet',
+        note: 'For the thank you that is too big for a text',
         icon: 'hydrangea',
         paper: 'sage',
         ribbon: 'sage',
@@ -116,7 +116,7 @@ export const OCCASIONS: Occasion[] = [
     {
         id: 'congrats',
         label: 'Congratulations',
-        note: 'Dahlia and gold ribbon',
+        note: 'For the news you want to open together',
         icon: 'dahlia',
         paper: 'ivory',
         ribbon: 'gold',
@@ -132,7 +132,7 @@ export const OCCASIONS: Occasion[] = [
     {
         id: 'get-well',
         label: 'Get well soon',
-        note: 'Soft whites, nothing loud',
+        note: 'For the week that has been too much',
         icon: 'gardenia',
         paper: 'ivory',
         ribbon: 'champagne',
@@ -147,7 +147,7 @@ export const OCCASIONS: Occasion[] = [
     {
         id: 'upset',
         label: "She's upset",
-        note: 'Soft roses and a note that says it properly',
+        note: 'For when she is upset and words are hard to find',
         icon: 'rose',
         paper: 'rosewater',
         ribbon: 'blush',
@@ -163,7 +163,7 @@ export const OCCASIONS: Occasion[] = [
     {
         id: 'anniversary',
         label: 'Anniversary',
-        note: 'Deep reds, a year at a time',
+        note: 'For every year you would choose again',
         icon: 'dahlia',
         paper: 'rosewater',
         ribbon: 'ruby',
@@ -180,7 +180,7 @@ export const OCCASIONS: Occasion[] = [
     {
         id: 'proposal',
         label: 'Will you',
-        note: 'Whites, one red rose in the middle',
+        note: 'For the promise that has a date on it',
         icon: 'gardenia',
         paper: 'ivory',
         ribbon: 'gold',
