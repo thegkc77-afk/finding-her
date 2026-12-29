@@ -6,7 +6,7 @@ import { FlowerHead } from '../bouquet/Flower';
 import { Wordmark } from '../brand/Wordmark';
 import { Link } from '../lib/router';
 import { SAMPLES, sampleHref } from './samples';
-import { byArrangement } from '../bouquet/arrangements';
+import { ARRANGEMENTS, byArrangement } from '../bouquet/arrangements';
 import { OCCASIONS } from './occasions';
 import { NewYearSection } from './NewYear';
 import { Petals } from './Petals';
@@ -251,12 +251,10 @@ export function Landing() {
                         </p>
                     </div>
                     <div className="fh-occasion-grid" data-reveal>
-                        {OCCASIONS.map((occasion) => (
+                        {OCCASIONS.map((occasion, index) => (
                             <Link key={occasion.id} to={`/create?o=${occasion.id}`} className="fh-occasion">
                                 <span className="fh-occasion-art">
-                                    <svg viewBox="-30 -34 60 52" aria-hidden="true">
-                                        <FlowerHead spec={byId(occasion.icon)} />
-                                    </svg>
+                                    <img src={ARRANGEMENTS[index % ARRANGEMENTS.length].photo} alt="" />
                                 </span>
                                 <span className="fh-occasion-text">
                                     <span className="fh-occasion-label">{occasion.label}</span>
