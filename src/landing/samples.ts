@@ -30,7 +30,7 @@ export const SAMPLES: Sample[] = [
         id: 'sorry',
         for: 'Saniya',
         tag: 'The one you send after a fight',
-        blurb: 'Red roses, cream paper, a note that says the small true thing.',
+        blurb: 'Cream garden roses, and a note that says the small true thing.',
         bouquet: bouquet({
             arr: 'sorry',
             to: 'Saniya',
@@ -79,7 +79,7 @@ export const SAMPLES: Sample[] = [
         id: 'justbecause',
         for: 'Maurya',
         tag: "The Valentine's one",
-        blurb: 'Lavender, hydrangea and a line about nothing in particular.',
+        blurb: 'Pink peonies, and a line about nothing in particular.',
         bouquet: bouquet({
             arr: 'birthday',
             to: 'Maurya',
@@ -104,7 +104,7 @@ export const SAMPLES: Sample[] = [
         id: 'newyear',
         for: 'Saniya',
         tag: 'The New Year one',
-        blurb: 'Ivory wrap, gold ribbon, and a note about the year turning.',
+        blurb: 'Pink and violet, and a note about the year turning.',
         bouquet: bouquet({
             arr: 'newyear',
             to: 'Saniya',
