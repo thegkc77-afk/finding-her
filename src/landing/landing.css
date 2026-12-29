@@ -1786,3 +1786,9 @@ body {
 @media (max-width: 700px) {
     .fh-occasion-art { height: 120px; }
 }
+
+/* hero photograph: on a phone it fills the column at a calm 4:5, no hard crop */
+@media (max-width: 640px) {
+    .fh-hero-bold .fh-stage { width: 100%; }
+    .fh-hero-photo { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 42%; border-radius: 18px; }
+}
