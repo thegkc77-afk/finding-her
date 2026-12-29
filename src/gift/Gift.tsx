@@ -1,5 +1,6 @@
 import React from 'react';
 import giftPhoto from '../photos/bouquets/gift.jpg';
+import { byArrangement } from '../bouquet/arrangements';
 import type { Bouquet as BouquetData } from '../lib/payload';
 import { Wordmark } from '../brand/Wordmark';
 import { Link } from '../lib/router';
@@ -67,20 +68,33 @@ export function Gift({
     const [open, setOpen] = React.useState<number | null>(null);
     const copy = COPY[lang];
 
-    // The sender's own words, split into the lines a bloom can carry.
-    // Nothing here is invented: if there is one sentence, one bloom speaks.
-    const lines = React.useMemo(() => {
+    // The sender's own words. A photographed bouquet carries one line per bloom,
+    // in the same places the sender tapped; a legacy drawn bouquet falls back to
+    // splitting the note across the fixed spots.
+    const arrangement = React.useMemo(() => byArrangement(bouquet.arr), [bouquet.arr]);
+
+    const items = React.useMemo(() => {
+        const written = (bouquet.lines ?? []).map((text) => (text ?? '').trim());
+        if (written.some(Boolean)) {
+            return written
+                .map((text, index) => ({ text, spot: arrangement.spots[index] }))
+                .filter((item) => item.text && item.spot);
+        }
         const raw = (bouquet.msg || '').trim();
-        if (!raw) return [] as string[];
+        if (!raw) return [] as { text: string; spot: { x: number; y: number } }[];
         const parts = raw
             .split(/\n+/)
             .flatMap((p) => p.split(/(?<=[.!?…])\s+/))
             .map((s) => s.trim())
             .filter(Boolean);
-        return parts.length ? parts : [raw];
-    }, [bouquet.msg]);
+        return (parts.length ? parts : [raw])
+            .slice(0, SPOTS.length)
+            .map((text, index) => ({ text, spot: SPOTS[index] }));
+    }, [bouquet.lines, bouquet.msg, arrangement]);
 
-    const spots = React.useMemo(() => SPOTS.slice(0, Math.max(1, Math.min(SPOTS.length, lines.length))), [lines.length]);
+    const spots = items.map((item) => item.spot);
+    const lines = items.map((item) => item.text);
+    const photo = bouquet.arr ? arrangement.photo : giftPhoto;
     const allFound = found.length >= spots.length;
 
     const tap = (i: number) => {
@@ -134,7 +148,7 @@ export function Gift({
                 <div className="fh-bouquet-scene">
                     <p className="fh-script">{copy.hint}</p>
                     <div className="fh-photo-wrap">
-                        <img src={giftPhoto} alt="A bouquet of deep red roses" className="fh-photo" />
+                        <img src={photo} alt={`A bouquet: ${arrangement.name.toLowerCase()}`} className="fh-photo" />
                         {spots.map((s, i) => (
                             <button
                                 key={i}

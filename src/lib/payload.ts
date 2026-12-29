@@ -32,6 +32,10 @@ export type Bouquet = {
     photo: string;
     /** occasion id the gift was made for, e.g. 'newyear'; '' for none */
     occ?: string;
+    /** photographed arrangement id; '' for the drawn-bouquet legacy format */
+    arr?: string;
+    /** a line per bloom, index-matched to the arrangement's spots */
+    lines?: string[];
 };
 
 export const EMPTY: Bouquet = {
@@ -52,6 +56,8 @@ export const LIMITS = {
     msg: 320,
     caption: 40,
     stems: 15,
+    line: 90,
+    lines: 6,
     photoChars: 2600,
 };
 
@@ -202,7 +208,7 @@ function bytesToPhoto(code: number, bytes: Uint8Array): string {
 
 /* ---------- encode ---------- */
 
-const FLAGS = { photo: 1, cap: 2 };
+const FLAGS = { photo: 1, cap: 2, arr: 4 };
 
 function encodeV2(b: Bouquet): string {
     const w = new Writer();
@@ -210,7 +216,9 @@ function encodeV2(b: Bouquet): string {
 
     const photo = b.photo ? photoToBytes(b.photo) : null;
     const cap = clampText(b.cap, LIMITS.caption);
-    w.u8((photo ? FLAGS.photo : 0) | (cap ? FLAGS.cap : 0));
+    const arr = clampText(b.arr ?? '', 16);
+    const lines = (b.lines ?? []).slice(0, LIMITS.lines).map((line) => clampText(line, LIMITS.line));
+    w.u8((photo ? FLAGS.photo : 0) | (cap ? FLAGS.cap : 0) | (arr ? FLAGS.arr : 0));
 
     w.str(clampText(b.to, LIMITS.name));
     w.str(clampText(b.from, LIMITS.name));
@@ -251,6 +259,12 @@ function encodeV2(b: Bouquet): string {
     if (photo) {
         w.u8(photo.code);
         w.raw(photo.bytes);
+    }
+
+    if (arr) {
+        w.str(arr);
+        w.varint(lines.length);
+        for (const line of lines) w.str(line);
     }
 
     return toB64(w.done());
@@ -297,7 +311,15 @@ function decodeV2(bytes: Uint8Array): Bouquet | null {
         if (bytes.length > 0 && bytes.length < 60000) photo = bytesToPhoto(code, bytes);
     }
 
-    return { v: 1, to, from, msg, paper, ribbon, stems, cap, photo, occ };
+    let arr = '';
+    let lines: string[] = [];
+    if (flags & FLAGS.arr) {
+        arr = r.str(16);
+        const lineCount = Math.min(r.varint(), LIMITS.lines);
+        for (let i = 0; i < lineCount; i += 1) lines.push(r.str(LIMITS.line));
+    }
+
+    return { v: 1, to, from, msg, paper, ribbon, stems, cap, photo, occ, arr, lines };
 }
 
 function decodeV1(raw: string): Bouquet | null {

@@ -5,6 +5,7 @@ import { FLOWERS, FOLIAGE, PAPERS, RIBBONS, STARTER, byId } from '../bouquet/cat
 import { FlowerHead } from '../bouquet/Flower';
 import { LIMITS, giftUrl } from '../lib/payload';
 import { occasionFromHash } from '../landing/occasions';
+import { ARRANGEMENTS, arrangementForOccasion } from '../bouquet/arrangements';
 import type { Bouquet as BouquetData, Stem } from '../lib/payload';
 import { preparePhoto } from '../lib/photo';
 import { shorten } from '../lib/short';
@@ -75,6 +76,9 @@ function surpriseBouquet(): { stems: Stem[]; paper: string; ribbon: string } {
 export function Builder() {
     const preset = React.useMemo(() => occasionFromHash(), []);
     const [stems, setStems] = React.useState<Stem[]>(preset ? preset.stems : STARTER);
+    const [arr, setArr] = React.useState<string>(arrangementForOccasion(preset?.id).id);
+    const [lines, setLines] = React.useState<string[]>(['', '', '']);
+    const [openSpot, setOpenSpot] = React.useState<number | null>(null);
     const [paper, setPaper] = React.useState(preset ? preset.paper : 'cream');
     const [ribbon, setRibbon] = React.useState(preset ? preset.ribbon : 'ruby');
     const [to, setTo] = React.useState('');
@@ -114,7 +118,8 @@ export function Builder() {
     const [tone, setTone] = React.useState<Tone>('en');
     const shareRef = React.useRef<HTMLElement | null>(null);
 
-    const bouquet: BouquetData = { v: 1, to, from, msg, paper, ribbon, stems, cap, photo, occ };
+    const selectedArrangement = arrangementForOccasion(arr);
+    const bouquet: BouquetData = { v: 1, to, from, msg, paper, ribbon, stems, cap, photo, occ, arr, lines };
 
     const addFlower = (id: string) => {
         if (stems.length >= LIMITS.stems) {
@@ -168,8 +173,9 @@ export function Builder() {
     };
 
     const makeLink = async () => {
-        if (stems.length === 0) {
-            setNote('Add at least one flower first.');
+        if (!lines.some((line) => line.trim())) {
+            setNote('Write a line on at least one bloom first.');
+            setOpenSpot(0);
             return;
         }
         const url = giftUrl(bouquet);
@@ -215,148 +221,96 @@ export function Builder() {
             <header className="bq-header">
                 <h1 className="bq-title">Make one. Send it as a link.</h1>
                 <p className="bq-sub">
-                    Pick the flowers, wrap them, write the note. She taps the link and the bouquet opens flower by flower.
+                    Choose the bouquet, then tap its blooms and leave a line in each one. She opens the same bouquet and
+                    finds them where you left them.
                 </p>
             </header>
 
             <div className="bq-work">
                 <div className="bq-col-left">
-                    <div className="bq-stage">
-                        <Bouquet
-                            stems={stems}
-                            paper={paper}
-                            ribbon={ribbon}
-                            interactive
-                            selected={selected}
-                            onMove={moveStem}
-                            onSelect={setSelected}
-                        />
-                        {stems.length === 0 ? <p className="bq-empty">An empty bouquet. Tap a flower below to start.</p> : null}
-                    </div>
-
-                    <p className="bq-summary">
-                        <b>{stems.length} stems</b>
-                        <span>·</span>
-                        {PAPERS.find((item) => item.id === paper)?.name ?? 'Cream'} wrap
-                        <span>·</span>
-                        {RIBBONS.find((item) => item.id === ribbon)?.name ?? 'Ruby'} ribbon
-                    </p>
-
-                    <div className="bq-stage-tools">
-                        <p className="bq-hint">
-                            {selectedStem
-                                ? `${byId(selectedStem.f).name} picked. Drag it, or take it out.`
-                                : 'Drag a flower to move it, tap to pick it.'}
-                        </p>
-                        <div className="bq-stage-actions">
-                            {selectedStem ? (
-                                <button type="button" className="bq-mini-btn" onClick={removeSelected}>
-                                    Take it out
-                                </button>
-                            ) : null}
-                            <button
-                                type="button"
-                                className="bq-mini-btn bq-mini-btn--accent"
-                                onClick={() => {
-                                    const made = surpriseBouquet();
-                                    setStems(made.stems);
-                                    setPaper(made.paper as typeof paper);
-                                    setRibbon(made.ribbon as typeof ribbon);
-                                    setSelected(null);
-                                    clearLink();
-                                }}
-                            >
-                                Surprise me
-                            </button>
-                            <button
-                                type="button"
-                                className="bq-mini-btn"
-                                onClick={() => {
-                                    setStems(STARTER);
-                                    setSelected(null);
-                                    clearLink();
-                                }}
-                            >
-                                Start over
-                            </button>
-                        </div>
-                    </div>
-
-                    <nav className="bq-tabs" role="tablist" aria-label="Bouquet parts">
-                        {TABS.map((item) => (
+                    <div className="bq-pick" role="group" aria-label="Choose the bouquet">
+                        {ARRANGEMENTS.map((item) => (
                             <button
                                 key={item.id}
                                 type="button"
-                                role="tab"
-                                aria-selected={tab === item.id}
-                                className={`bq-tab${tab === item.id ? ' is-on' : ''}`}
-                                onClick={() => setTab(item.id)}
+                                className={`bq-pick-card${arr === item.id ? ' is-on' : ''}`}
+                                aria-pressed={arr === item.id}
+                                onClick={() => {
+                                    setArr(item.id);
+                                    setOpenSpot(null);
+                                    clearLink();
+                                }}
                             >
-                                {item.label}
+                                <img src={item.photo} alt="" />
+                                <span className="bq-pick-name">{item.name}</span>
                             </button>
                         ))}
-                    </nav>
+                    </div>
 
-                    <section className="bq-panel">
-                        {tab === 'flowers' || tab === 'leaves' ? (
-                            <div className="bq-chips">
-                                {(tab === 'flowers' ? FLOWERS : FOLIAGE).map((flower) => (
-                                    <button key={flower.id} type="button" className="bq-chip" onClick={() => addFlower(flower.id)}>
-                                        <span className="bq-chip-art" style={{ background: `${flower.b}33` }}>
-                                            <MiniFlower id={flower.id} />
-                                            {stems.filter((stem) => stem.f === flower.id).length > 0 ? (
-                                                <span className="bq-chip-count">{stems.filter((stem) => stem.f === flower.id).length}</span>
-                                            ) : null}
-                                        </span>
-                                        <span className="bq-chip-label">{flower.name}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        ) : null}
+                    <div className="bq-stage bq-stage-photo">
+                        <img className="bq-photo" src={selectedArrangement.photo} alt={selectedArrangement.name} />
+                        {selectedArrangement.spots.map((spot, index) => (
+                            <button
+                                key={index}
+                                type="button"
+                                className={`bq-spot${lines[index] && lines[index].trim() ? ' is-on' : ''}${openSpot === index ? ' is-open' : ''}`}
+                                style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }}
+                                aria-label={`Bloom ${index + 1}`}
+                                onClick={() => setOpenSpot(openSpot === index ? null : index)}
+                            >
+                                <span className="bq-spot-dot" />
+                            </button>
+                        ))}
+                    </div>
 
-                        {tab === 'paper' ? (
-                            <div className="bq-swatches">
-                                {PAPERS.map((item) => (
-                                    <button
-                                        key={item.id}
-                                        type="button"
-                                        className={`bq-swatch${paper === item.id ? ' is-on' : ''}`}
-                                        aria-pressed={paper === item.id}
-                                        onClick={() => {
-                                            setPaper(item.id);
-                                            clearLink();
-                                        }}
-                                    >
-                                        <span
-                                            className="bq-swatch-dot"
-                                            style={{ background: `linear-gradient(150deg, ${item.a}, ${item.b})`, borderColor: item.edge }}
-                                        />
-                                        <span className="bq-swatch-label">{item.name}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        ) : null}
+                    <p className="bq-summary">
+                        <b>
+                            {lines.filter((line) => line.trim()).length} of {selectedArrangement.spots.length} blooms
+                        </b>
+                        <span>·</span>
+                        carrying a line
+                    </p>
 
-                        {tab === 'ribbon' ? (
-                            <div className="bq-swatches">
-                                {RIBBONS.map((item) => (
-                                    <button
-                                        key={item.id}
-                                        type="button"
-                                        className={`bq-swatch${ribbon === item.id ? ' is-on' : ''}`}
-                                        aria-pressed={ribbon === item.id}
-                                        onClick={() => {
-                                            setRibbon(item.id);
-                                            clearLink();
-                                        }}
-                                    >
-                                        <span className="bq-swatch-dot is-ribbon" style={{ background: `linear-gradient(150deg, ${item.b}, ${item.a})` }} />
-                                        <span className="bq-swatch-label">{item.name}</span>
-                                    </button>
-                                ))}
+                    {openSpot !== null ? (
+                        <div className="bq-bloom">
+                            <label className="bq-field">
+                                <span className="bq-label">
+                                    Bloom {openSpot + 1} <em>{lines[openSpot].length}/{LIMITS.line}</em>
+                                </span>
+                                <input
+                                    className="bq-input"
+                                    value={lines[openSpot]}
+                                    maxLength={LIMITS.line}
+                                    placeholder="A line she finds when she taps this flower"
+                                    onChange={(event) => {
+                                        const next = [...lines];
+                                        next[openSpot] = event.target.value;
+                                        setLines(next);
+                                        clearLink();
+                                    }}
+                                />
+                            </label>
+                            <div className="bq-stage-actions">
+                                <button
+                                    type="button"
+                                    className="bq-mini-btn"
+                                    onClick={() => {
+                                        const next = [...lines];
+                                        next[openSpot] = '';
+                                        setLines(next);
+                                        clearLink();
+                                    }}
+                                >
+                                    Clear
+                                </button>
+                                <button type="button" className="bq-mini-btn bq-mini-btn--accent" onClick={() => setOpenSpot(null)}>
+                                    Done
+                                </button>
                             </div>
-                        ) : null}
-                    </section>
+                        </div>
+                    ) : (
+                        <p className="bq-hint">Tap a dot on the bouquet to leave a line in that flower.</p>
+                    )}
                 </div>
 
                 <div className="bq-col-right">
@@ -393,14 +347,14 @@ export function Builder() {
 
                         <label className="bq-field">
                             <span className="bq-label">
-                                Your note <em>{msg.length}/{LIMITS.msg}</em>
+                                The letter underneath <em>{msg.length}/{LIMITS.msg}</em>
                             </span>
                             <textarea
                                 className="bq-input bq-textarea"
                                 value={msg}
                                 maxLength={LIMITS.msg}
                                 rows={4}
-                                placeholder="Write what you want her to read when the bouquet opens."
+                                placeholder="The whole letter, if you want one. She reads it at the end, under the bouquet."
                                 onChange={(event) => {
                                     setMsg(event.target.value);
                                     clearLink();
