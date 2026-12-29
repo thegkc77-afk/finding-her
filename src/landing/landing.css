@@ -1772,3 +1772,17 @@ body {
     border-radius: 0 0 20px 20px; pointer-events: none; z-index: 3;
   }
 }
+
+/* occasion tiles: the photograph carries the tile */
+.fh-occasion {
+    flex-direction: column; align-items: stretch; gap: 0;
+    padding: 0; overflow: hidden; position: relative;
+}
+.fh-occasion-art { width: 100%; height: 150px; min-height: 0; flex: none; display: block; }
+.fh-occasion-art img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
+.fh-occasion-text { padding: 14px 16px 18px; gap: 4px; }
+.fh-occasion-label { font-size: 15.5px; }
+.fh-occasion-arrow { position: absolute; right: 16px; bottom: 16px; margin: 0; }
+@media (max-width: 700px) {
+    .fh-occasion-art { height: 120px; }
+}
