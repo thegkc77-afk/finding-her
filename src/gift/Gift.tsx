@@ -96,7 +96,7 @@ export function Gift({
                 <Link to="/" className="fh-gift-close" aria-label="Close">
                     ×
                 </Link>
-                <span className="fh-gift-topline">{phase === 'sealed' ? 'A bouquet' : forLine}</span>
+                <span className="fh-gift-topline">{phase === 'sealed' ? '' : forLine}</span>
                 <button
                     type="button"
                     className="fh-gift-lang"
