@@ -137,30 +137,15 @@ export const SHOWCASE: Composition = {
     vessel: 'kraft',
     ribbon: 'ruby',
     items: [
-        // greenery: every sprig is rooted at the tie, its base tucked inside the bunch,
-        // so the frond comes up from inside the paper and its tip sweeps past the edge.
-        // The left carries the mass; the right is shorter, lower and thinner.
-        { f: 'ruscus', colour: 'green', x: 130, y: 258, r: -24.0, s: 2.41 },
-        { f: 'fern', colour: 'green', x: 148, y: 254, r: -16.0, s: 1.9 },
-        { f: 'eucalyptus', colour: 'green', x: 116, y: 250, r: -66.0, s: 1.29 },
-        { f: 'ruscus', colour: 'green', x: 142, y: 268, r: -66.0, s: 0.95 },
-        { f: 'ruscus', colour: 'green', x: 185, y: 215, r: 14.0, s: 1.29 },
-        { f: 'eucalyptus', colour: 'green', x: 190, y: 220, r: 28.0, s: 0.87 },
-        // the bunch: five kinds only, in one family of red, pink and cream. Sizes and
-        // angles vary inside each row, so heads read as separate blooms with their own
-        // shadows rather than as one texture. Front row largest, back smallest.
-        { f: 'rose', colour: 'ivory', x: 126, y: 94, r: -12.0, s: 1.08 },
-        { f: 'rose', colour: 'pink', x: 193, y: 96, r: 13.0, s: 1.2 },
-        { f: 'rose', colour: 'red', x: 101, y: 124, r: -21.0, s: 1.34 },
-        { f: 'peony', colour: 'pink', x: 155, y: 118, r: 6.0, s: 1.2 },
-        { f: 'carnation', colour: 'red', x: 212, y: 128, r: 18.0, s: 1.28 },
-        { f: 'ranunculus', colour: 'pink', x: 126, y: 158, r: -15.0, s: 1.18 },
-        { f: 'rose', colour: 'red', x: 180, y: 156, r: 8.0, s: 1.38 },
-        { f: 'carnation', colour: 'red', x: 103, y: 194, r: -16.0, s: 1.3 },
-        { f: 'ranunculus', colour: 'ivory', x: 151, y: 190, r: -3.0, s: 1.22 },
-        { f: 'rose', colour: 'red', x: 199, y: 196, r: 11.0, s: 1.32 },
-        // front layer: two tips that push through the flowers, so the greenery is inside the bunch
-        { f: 'fern', colour: 'green', x: 158, y: 192, r: -10.0, s: 1.06 },
-        { f: 'eucalyptus', colour: 'green', x: 182, y: 204, r: 34.0, s: 0.78 },
+        // a small bunch, the way a florist hands one over: four heads with air between
+        // them and two sprigs of green, so the paper shows through the gaps. Adding
+        // more is the user's move, not the default.
+        { f: 'ruscus', colour: 'green', x: 130, y: 262, r: -26.0, s: 2.3 },
+        { f: 'eucalyptus', colour: 'green', x: 190, y: 236, r: 26.0, s: 1.1 },
+        { f: 'rose', colour: 'red', x: 112, y: 132, r: -28.0, s: 1.42 },
+        { f: 'peony', colour: 'pink', x: 170, y: 110, r: 14.0, s: 1.24 },
+        { f: 'carnation', colour: 'red', x: 208, y: 156, r: 24.0, s: 1.12 },
+        { f: 'ranunculus', colour: 'ivory', x: 148, y: 182, r: -6.0, s: 1.3 },
+        { f: 'fern', colour: 'green', x: 160, y: 196, r: -8.0, s: 0.9 },
     ],
 };

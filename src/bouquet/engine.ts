@@ -228,8 +228,8 @@ function drawStems(ctx: CanvasRenderingContext2D, items: Item[]) {
     });
 }
 
-const STEM_WOOD = { deep: '#43603a', lit: '#8fa671' };
-const STEM_GREEN = { deep: '#3a5730', lit: '#7f9a5f' };
+const STEM_WOOD = { deep: '#3b5233', lit: '#7d9463' };
+const STEM_GREEN = { deep: '#334d2a', lit: '#728c55' };
 
 /* ------------------------------------------------------------------ vessel */
 
@@ -598,7 +598,7 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
         // the sheet hangs a little lower than the bunch, so its lip crosses the
         // bottom of the lowest heads instead of their middles
         ctx.save();
-        ctx.translate(0, 40);
+        ctx.translate(0, 4);
         drawWrapBack(ctx, comp.vessel);
         ctx.restore();
     }
@@ -607,7 +607,7 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
     // the sheet cover them, as they do in a real bunch
     ctx.save();
     ctx.beginPath();
-    ctx.rect(0, 0, STAGE.w, 246);
+    ctx.rect(0, 0, STAGE.w, 234);
     ctx.clip();
     drawStems(ctx, items);
     ctx.restore();
@@ -621,7 +621,7 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
 
     if (wrapped) {
         ctx.save();
-        ctx.translate(0, 40);
+        ctx.translate(0, 4);
         drawWrapFront(ctx, comp.vessel, grain);
         ctx.restore();
     }
