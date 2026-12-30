@@ -38,11 +38,17 @@ function Wrap({ id }: { id: string }) {
     // the paper hugs the stems: a narrow funnel from the tie up to a mouth only a
     // little wider than the bunch, so the flowers, not the paper, are the mass
     const paper = 'M94,218 C98,256 120,300 143,332 L177,332 C200,300 222,256 226,218 C196,206 124,206 94,218 Z';
+    // the paper gathers on below the tie and closes over the stems, so no green
+    // spike shows under the ribbon; the ends are hidden inside the wrap
+    const skirt = 'M146,326 C145,336 146,345 148,350 C152,354 168,354 172,350 C174,345 175,336 174,326 Z';
     return (
         <g className="bq-vessel">
             <defs>
                 <clipPath id="wrap-clip">
                     <path d={paper} />
+                </clipPath>
+                <clipPath id="wrap-skirt-clip">
+                    <path d={skirt} />
                 </clipPath>
             </defs>
             <path d={paper} fill={`url(#wrap-${v.id})`} />
@@ -69,12 +75,25 @@ function Wrap({ id }: { id: string }) {
             <path d="M94,218 C98,256 120,300 143,332 L150,332 L142,226 C126,216 104,216 94,218 Z" fill="#ffffff" opacity={0.14} />
             {/* the shade the bunch casts into the paper */}
             <path d="M98,216 C122,208 198,208 222,216 C214,232 192,241 160,241 C128,241 106,232 98,216 Z" fill={v.edge} opacity={0.24} />
-            {/* the gathered stems below the tie, cut square */}
-            <path d="M152,330 C150,352 151,372 153,388 L167,388 C169,372 170,352 168,330 Z" fill="url(#stem-bundle)" />
-            <path d="M154,331 C153,352 154,372 155,388" stroke="#41603a" strokeWidth={1.3} opacity={0.5} fill="none" />
-            <path d="M160,331 L160,388" stroke="#4f6f3e" strokeWidth={1.2} opacity={0.45} fill="none" />
-            <path d="M166,331 C167,352 166,372 165,388" stroke="#41603a" strokeWidth={1.3} opacity={0.5} fill="none" />
-            <ellipse cx={160} cy={388} rx={10} ry={2.6} fill="#3d5530" opacity={0.8} />
+            {/* the paper closed over the stems below the tie */}
+            <path d={skirt} fill={`url(#wrap-${v.id})`} />
+            <image
+                href={paperGrain}
+                x={144}
+                y={322}
+                width={32}
+                height={36}
+                preserveAspectRatio="xMidYMid slice"
+                clipPath="url(#wrap-skirt-clip)"
+                opacity={0.3}
+                style={{ mixBlendMode: 'multiply' }}
+            />
+            <path d="M149,328 C148,338 149,345 150,351" stroke={v.edge} strokeWidth={1.1} opacity={0.26} fill="none" />
+            <path d="M171,328 C172,338 171,345 170,351" stroke={v.edge} strokeWidth={1.1} opacity={0.22} fill="none" />
+            <path d="M155,330 C154,340 155,347 156,352" stroke="#ffffff" strokeWidth={2.4} opacity={0.14} fill="none" />
+            {/* the fold where the paper turns under */}
+            <path d="M150,350 C154,353 166,353 170,350" stroke={v.edge} strokeWidth={1.5} opacity={0.5} fill="none" />
+            <ellipse cx={160} cy={351} rx={8} ry={1.8} fill={v.edge} opacity={0.28} />
         </g>
     );
 }
