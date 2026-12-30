@@ -1,5 +1,6 @@
 import React from 'react';
 import { COLOURS, colourById } from './palette';
+import { bloomLayer, SPRAY_PHOTOS } from './photos';
 
 /**
  * Flower heads and greenery.
@@ -268,9 +269,28 @@ const HEADS: Record<string, (p: Head) => React.ReactElement> = {
     carnation: Carnation,
 };
 
+/** A bloom, drawn from a real photograph cut out of its background. */
 export function Bloom({ type, colour, rad }: { type: string; colour: string; rad: number }) {
-    const Head = HEADS[type] ?? Rose;
-    return <Head colour={colourById(colour).id} rad={rad} />;
+    const layer = bloomLayer(type, colour);
+    if (!layer) {
+        const Head = HEADS[type] ?? Rose;
+        return <Head colour={colourById(colour).id} rad={rad} />;
+    }
+    // the longest side of the head is 2.05 x rad, so every type reads at one size
+    const long = rad * 2.05;
+    const w = layer.shot.a >= 1 ? long : long * layer.shot.a;
+    const h = layer.shot.a >= 1 ? long / layer.shot.a : long;
+    return (
+        <image
+            href={layer.shot.src}
+            x={-w / 2}
+            y={-h / 2}
+            width={w}
+            height={h}
+            preserveAspectRatio="xMidYMid meet"
+            filter={layer.tinted ? `url(#tint-${colourById(colour).id})` : undefined}
+        />
+    );
 }
 
 /* ---------- greenery ---------- */
@@ -391,9 +411,27 @@ const SPRAYS: Record<string, (p: Head) => React.ReactElement> = {
     gypsophila: Gypsophila,
 };
 
+/** A spray of greenery: a real sprig where we have one, drawn otherwise. */
 export function Spray({ type, colour, rad }: { type: string; colour: string; rad: number }) {
-    const S = SPRAYS[type] ?? Eucalyptus;
-    return <S colour={colourById(colour).id} rad={rad} />;
+    const photo = SPRAY_PHOTOS[type];
+    if (!photo) {
+        const S = SPRAYS[type] ?? Eucalyptus;
+        return <S colour={colourById(colour).id} rad={rad} />;
+    }
+    // the sprig hangs from its own base, so the origin sits at the bottom centre
+    const long = rad * 2.9;
+    const w = photo.a >= 1 ? long : long * photo.a;
+    const h = photo.a >= 1 ? long / photo.a : long;
+    return (
+        <image
+            href={photo.src}
+            x={-w / 2}
+            y={-h + rad * 0.55}
+            width={w}
+            height={h}
+            preserveAspectRatio="xMidYMid meet"
+        />
+    );
 }
 
 /** The gradients every head points at. Rendered once per bouquet. */
@@ -429,6 +467,26 @@ export function PaletteDefs() {
                     <stop offset="100%" stopColor={c.c} />
                 </linearGradient>
             ))}
+            {/* tint for the colours we have no photograph of: the photo's own light and
+                shadow is kept, then pushed through a curve so the colour stays rich */}
+            {COLOURS.map((c) => {
+                const hex = c.a.replace('#', '');
+                const r = parseInt(hex.slice(0, 2), 16) / 255;
+                const g = parseInt(hex.slice(2, 4), 16) / 255;
+                const b = parseInt(hex.slice(4, 6), 16) / 255;
+                const row = (ch: number) => `${ch.toFixed(4)} 0 0 0 0`;
+                return (
+                    <filter key={`t${c.id}`} id={`tint-${c.id}`} x="-12%" y="-12%" width="124%" height="124%" colorInterpolationFilters="sRGB">
+                        <feColorMatrix type="saturate" values="0" />
+                        <feComponentTransfer>
+                            <feFuncR type="gamma" exponent="0.62" amplitude="1" offset="0.06" />
+                            <feFuncG type="gamma" exponent="0.62" amplitude="1" offset="0.06" />
+                            <feFuncB type="gamma" exponent="0.62" amplitude="1" offset="0.06" />
+                        </feComponentTransfer>
+                        <feColorMatrix type="matrix" values={`${row(r)} ${row(g)} ${row(b)} 0 0 0 1 0`} />
+                    </filter>
+                );
+            })}
             <radialGradient id="g-seed" cx="34%" cy="30%" r="76%">
                 <stop offset="0%" stopColor="#7a5a35" />
                 <stop offset="60%" stopColor="#4d3520" />

@@ -36,20 +36,30 @@ function Wrap({ id }: { id: string }) {
     const v = vesselById(id);
     return (
         <g className="bq-vessel">
-            {/* the cone, lit from the left */}
-            {/* a cone gathered to the tie, then a short flare of paper below it */}
-            <path d="M84,250 L136,332 L118,392 Q160,404 202,392 L184,332 L236,250 Q160,282 84,250 Z" fill={`url(#wrap-${v.id})`} />
-            {/* the paper's back lip, so the bunch has a mouth to come out of */}
-            <path d="M84,250 Q160,282 236,250 Q160,262 84,250 Z" fill={v.c} opacity={0.42} />
+            {/* the inside of the paper, seen through the mouth behind the stems */}
+            <path d="M72,214 C110,240 210,240 248,214 C240,258 216,288 190,306 L130,306 C104,288 80,258 72,214 Z" fill={v.c} opacity={0.45} />
+            {/* the sheet: wide mouth, gathered to the tie, then a short flare of paper below */}
+            <path
+                d="M66,212 C74,252 104,286 128,306 C136,314 142,320 145,324 L175,324 C178,320 184,314 192,306 C216,286 246,252 254,212 C214,232 106,232 66,212 Z"
+                fill={`url(#wrap-${v.id})`}
+            />
+            <path
+                d="M145,322 L175,322 C178,342 186,366 196,388 C174,396 150,396 128,388 C138,364 144,342 145,322 Z"
+                fill={`url(#wrap-${v.id})`}
+            />
+            {/* the cut edge of the paper across the mouth */}
+            <path d="M66,212 C106,230 214,230 254,212 C246,222 226,231 204,234 C168,240 128,238 98,230 C84,227 70,220 66,212 Z" fill={v.b} opacity={0.85} />
             {/* folds gathering to the tie */}
-            <path d="M120,258 C132,296 138,318 142,330" stroke={v.edge} strokeWidth={1.4} opacity={0.22} fill="none" />
-            <path d="M200,258 C188,296 182,318 178,330" stroke={v.edge} strokeWidth={1.4} opacity={0.26} fill="none" />
-            <path d="M100,254 C112,290 124,314 132,330" stroke={v.edge} strokeWidth={1} opacity={0.12} fill="none" />
-            <path d="M220,254 C208,290 196,314 188,330" stroke={v.edge} strokeWidth={1} opacity={0.14} fill="none" />
-            {/* the lit face on the left of the cone */}
-            <path d="M84,250 L136,332 L118,392 Q138,398 148,392 L146,330 L112,254 Z" fill="#ffffff" opacity={0.14} />
-            {/* a soft shadow where the bunch meets the paper */}
-            <ellipse cx={160} cy={256} rx={70} ry={12} fill={v.edge} opacity={0.3} />
+            <path d="M96,220 C114,252 132,288 148,318" stroke={v.edge} strokeWidth={1.5} opacity={0.26} fill="none" />
+            <path d="M224,220 C206,252 188,288 172,318" stroke={v.edge} strokeWidth={1.5} opacity={0.3} fill="none" />
+            <path d="M128,226 C138,258 148,292 157,318" stroke={v.edge} strokeWidth={1} opacity={0.14} fill="none" />
+            <path d="M192,226 C182,258 172,292 163,318" stroke={v.edge} strokeWidth={1} opacity={0.16} fill="none" />
+            {/* the lit face down the left of the cone */}
+            <path d="M66,212 C74,252 104,286 128,306 L145,322 L136,244 C112,236 78,222 66,212 Z" fill="#ffffff" opacity={0.16} />
+            {/* the shade the bunch casts into the paper */}
+            <path d="M76,216 C110,240 210,240 244,216 C232,238 198,250 160,250 C122,250 88,238 76,216 Z" fill={v.edge} opacity={0.24} />
+            {/* a soft shadow where the paper meets the table */}
+            <ellipse cx={160} cy={390} rx={42} ry={5} fill={v.edge} opacity={0.16} />
         </g>
     );
 }
@@ -185,7 +195,7 @@ export function Bouquet({
                         <stop offset="100%" stopColor={v.c} />
                     </radialGradient>
                 ))}
-                {shadow('bloom-shadow')}
+                {shadow('bloom-shadow', 3, 3.5, 0.3)}
                 {shadow('spray-shadow', 5, 5, 0.18)}
                 {shadow('bow-shadow', 4, 4, 0.24)}
             </defs>

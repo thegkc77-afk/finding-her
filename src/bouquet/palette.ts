@@ -127,29 +127,28 @@ export function nextSpot(items: Item[]): { x: number; y: number; r: number; s: n
     };
 }
 
-/** A bouquet that shows the product on first load: mixed, seven blooms, believable. */
+/** A bouquet that shows the product on first load: mixed, ten blooms, gathered tight. */
 export const SHOWCASE: Composition = {
     vessel: 'kraft',
     ribbon: 'ruby',
     items: [
-        // greenery first: it sits behind the blooms
-        { f: 'eucalyptus', colour: 'green', x: 84, y: 158, r: -52, s: 1.2 },
-        { f: 'eucalyptus', colour: 'green', x: 236, y: 150, r: 48, s: 1.15 },
-        { f: 'ruscus', colour: 'green', x: 112, y: 200, r: -30, s: 1.1 },
-        { f: 'ruscus', colour: 'green', x: 210, y: 198, r: 28, s: 1.1 },
-        { f: 'palm', colour: 'green', x: 244, y: 196, r: 40, s: 1 },
-        // the bunch, worked out from the outside in, in three sizes
-        { f: 'rose', colour: 'red', x: 100, y: 172, r: -18, s: 1.3 },
-        { f: 'peony', colour: 'blush', x: 214, y: 168, r: 16, s: 1.22 },
-        { f: 'carnation', colour: 'ivory', x: 78, y: 132, r: -26, s: 1.02 },
-        { f: 'hydrangea', colour: 'lavender', x: 236, y: 126, r: 22, s: 1.02 },
-        { f: 'rose', colour: 'red', x: 136, y: 214, r: -8, s: 1.16 },
-        { f: 'peony', colour: 'ivory', x: 196, y: 212, r: 10, s: 1.06 },
-        { f: 'ranunculus', colour: 'coral', x: 118, y: 112, r: -12, s: 0.98 },
-        { f: 'ranunculus', colour: 'blush', x: 202, y: 108, r: 14, s: 0.94 },
-        { f: 'rose', colour: 'blush', x: 158, y: 180, r: 4, s: 1.2 },
-        { f: 'tulip', colour: 'red', x: 158, y: 76, r: 4, s: 1.05 },
-        { f: 'rose', colour: 'ivory', x: 150, y: 128, r: -4, s: 0.94 },
-        { f: 'gypsophila', colour: 'white', x: 180, y: 84, r: 0, s: 0.9 },
+        // greenery first: it peeks out from behind the bunch, never across it
+        { f: 'eucalyptus', colour: 'green', x: 88, y: 186, r: -26, s: 1.05 },
+        { f: 'eucalyptus', colour: 'green', x: 232, y: 180, r: 24, s: 1.0 },
+        { f: 'ruscus', colour: 'green', x: 104, y: 206, r: -12, s: 0.85 },
+        { f: 'ruscus', colour: 'green', x: 216, y: 204, r: 11, s: 0.85 },
+        { f: 'gypsophila', colour: 'green', x: 142, y: 196, r: -8, s: 0.8 },
+        { f: 'gypsophila', colour: 'green', x: 182, y: 194, r: 6, s: 0.78 },
+        // the bunch: back row small, front row large, every head overlapping its neighbours
+        { f: 'rose', colour: 'ivory', x: 138, y: 132, r: -8, s: 0.8 },
+        { f: 'hydrangea', colour: 'white', x: 166, y: 126, r: 4, s: 0.78 },
+        { f: 'rose', colour: 'blush', x: 194, y: 132, r: 8, s: 0.8 },
+        { f: 'rose', colour: 'red', x: 118, y: 162, r: -14, s: 0.94 },
+        { f: 'rose', colour: 'pink', x: 150, y: 160, r: 6, s: 0.92 },
+        { f: 'ranunculus', colour: 'ivory', x: 182, y: 162, r: -6, s: 0.86 },
+        { f: 'carnation', colour: 'red', x: 214, y: 166, r: 12, s: 0.92 },
+        { f: 'ranunculus', colour: 'pink', x: 136, y: 198, r: -10, s: 0.94 },
+        { f: 'rose', colour: 'coral', x: 164, y: 200, r: 2, s: 1.02 },
+        { f: 'tulip', colour: 'red', x: 192, y: 198, r: 10, s: 0.94 },
     ],
 };
