@@ -146,19 +146,19 @@ export const SHOWCASE: Composition = {
         { f: 'ruscus', colour: 'green', x: 142, y: 268, r: -66.0, s: 0.95 },
         { f: 'ruscus', colour: 'green', x: 185, y: 215, r: 14.0, s: 1.29 },
         { f: 'eucalyptus', colour: 'green', x: 190, y: 220, r: 28.0, s: 0.87 },
-        // the bunch: five kinds only, in one family of red, blush and cream, packed
-        // so each head overlaps the one behind it. Front row largest, back smallest.
-        { f: 'rose', colour: 'ivory', x: 128, y: 92, r: -8.0, s: 1.16 },
-        { f: 'rose', colour: 'pink', x: 190, y: 92, r: 9.0, s: 1.16 },
-        { f: 'rose', colour: 'red', x: 104, y: 120, r: -17.0, s: 1.32 },
-        { f: 'peony', colour: 'pink', x: 158, y: 118, r: 5.0, s: 1.32 },
-        { f: 'carnation', colour: 'red', x: 210, y: 122, r: 13.0, s: 1.26 },
-        { f: 'carnation', colour: 'red', x: 231, y: 152, r: 18.0, s: 1.14 },
-        { f: 'ranunculus', colour: 'pink', x: 128, y: 156, r: -10.0, s: 1.32 },
-        { f: 'rose', colour: 'red', x: 180, y: 158, r: 6.0, s: 1.36 },
-        { f: 'carnation', colour: 'red', x: 106, y: 192, r: -12.0, s: 1.26 },
-        { f: 'ranunculus', colour: 'ivory', x: 152, y: 192, r: -4.0, s: 1.36 },
-        { f: 'rose', colour: 'red', x: 197, y: 194, r: 8.0, s: 1.32 },
+        // the bunch: five kinds only, in one family of red, pink and cream. Sizes and
+        // angles vary inside each row, so heads read as separate blooms with their own
+        // shadows rather than as one texture. Front row largest, back smallest.
+        { f: 'rose', colour: 'ivory', x: 126, y: 94, r: -12.0, s: 1.08 },
+        { f: 'rose', colour: 'pink', x: 193, y: 96, r: 13.0, s: 1.2 },
+        { f: 'rose', colour: 'red', x: 101, y: 124, r: -21.0, s: 1.34 },
+        { f: 'peony', colour: 'pink', x: 155, y: 118, r: 6.0, s: 1.2 },
+        { f: 'carnation', colour: 'red', x: 212, y: 128, r: 18.0, s: 1.28 },
+        { f: 'ranunculus', colour: 'pink', x: 126, y: 158, r: -15.0, s: 1.18 },
+        { f: 'rose', colour: 'red', x: 180, y: 156, r: 8.0, s: 1.38 },
+        { f: 'carnation', colour: 'red', x: 103, y: 194, r: -16.0, s: 1.3 },
+        { f: 'ranunculus', colour: 'ivory', x: 151, y: 190, r: -3.0, s: 1.22 },
+        { f: 'rose', colour: 'red', x: 199, y: 196, r: 11.0, s: 1.32 },
         // front layer: two tips that push through the flowers, so the greenery is inside the bunch
         { f: 'fern', colour: 'green', x: 158, y: 192, r: -10.0, s: 1.06 },
         { f: 'eucalyptus', colour: 'green', x: 182, y: 204, r: 34.0, s: 0.78 },

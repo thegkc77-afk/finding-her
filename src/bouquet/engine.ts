@@ -301,17 +301,31 @@ function drawWrapFront(ctx: CanvasRenderingContext2D, id: string, grain: HTMLIma
     ctx.save();
     ctx.clip(paper);
 
-    ctx.fillStyle = paperGradient(ctx, v.a, v.b, v.c);
-    ctx.fill(paper);
-
+    // the sheet is a real photograph of kraft paper, tinted to the chosen wrap and
+    // then lit once from the upper left, so its surface is paper and not a gradient
     if (grain) {
-        ctx.save();
-        ctx.clip(paper);
+        ctx.drawImage(grain, 84, 192, 156, 164);
+        ctx.globalCompositeOperation = 'color';
+        ctx.globalAlpha = 0.62;
+        ctx.fillStyle = v.b;
+        ctx.fillRect(80, 188, 172, 172);
         ctx.globalCompositeOperation = 'multiply';
-        ctx.globalAlpha = 0.3;
-        ctx.drawImage(grain, 90, 208, 140, 130);
-        ctx.restore();
+        ctx.globalAlpha = 0.42;
+        ctx.fillStyle = v.a;
+        ctx.fillRect(80, 188, 172, 172);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+    } else {
+        ctx.fillStyle = paperGradient(ctx, v.a, v.b, v.c);
+        ctx.fillRect(80, 188, 172, 172);
     }
+
+    const lit = ctx.createLinearGradient(96, 198, 224, 342);
+    lit.addColorStop(0, 'rgba(255, 249, 236, 0.26)');
+    lit.addColorStop(0.48, 'rgba(255, 249, 236, 0.03)');
+    lit.addColorStop(1, 'rgba(38, 18, 8, 0.26)');
+    ctx.fillStyle = lit;
+    ctx.fillRect(80, 188, 172, 172);
 
     // the cut edge of the paper across the mouth
     ctx.globalAlpha = 0.75;
@@ -498,10 +512,11 @@ function drawItem(ctx: CanvasRenderingContext2D, item: Item, depth: number, scal
     // depth of field: a photograph of a bunch has the back of it slightly out of
     // focus. Putting that on the back rows is what stops every head reading as a
     // separate sharp photograph laid on the same sheet.
-    const near = Math.min(1, Math.max(0, (item.y - 88) / 132));
-    const blur = (1 - near) * 1.5 * scale;
-    // the back of a real bunch sits in the shade of the front of it
-    const light = 0.88 + 0.12 * near;
+    // only the back row of a bunch is out of focus, and only a little. Anything on
+    // the front row has to be as sharp as the photograph it came from.
+    const back = Math.min(1, Math.max(0, (148 - item.y) / 56));
+    const blur = back * 0.85 * scale;
+    const light = 1 - 0.09 * back;
     const filters: string[] = [];
     if (blur > 0.25) filters.push(`blur(${blur.toFixed(2)}px)`);
     if (light < 0.995) filters.push(`brightness(${light.toFixed(3)})`);
@@ -583,12 +598,19 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
         // the sheet hangs a little lower than the bunch, so its lip crosses the
         // bottom of the lowest heads instead of their middles
         ctx.save();
-        ctx.translate(0, 13);
+        ctx.translate(0, 40);
         drawWrapBack(ctx, comp.vessel);
         ctx.restore();
     }
 
+    // the stems only show where the bunch is still open; below that the flowers and
+    // the sheet cover them, as they do in a real bunch
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, STAGE.w, 246);
+    ctx.clip();
     drawStems(ctx, items);
+    ctx.restore();
 
     if (!wrapped) drawVase(ctx, comp.vessel);
 
@@ -599,7 +621,7 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
 
     if (wrapped) {
         ctx.save();
-        ctx.translate(0, 13);
+        ctx.translate(0, 40);
         drawWrapFront(ctx, comp.vessel, grain);
         ctx.restore();
     }
