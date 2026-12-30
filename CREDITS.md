@@ -60,8 +60,9 @@ instead of floating at flower height.
 | --- | --- | --- | --- |
 | `src/photos/paper-kraft.webp` | Pexels photo 20818883, https://www.pexels.com/photo/20818883/ (Close-up of the Brown Surface of Kraft Paper) | Артем Дворецкий | Pexels licence: free for commercial use, no attribution required |
 
-Desaturated and contrast-lowered, then multiplied through the wrap's shape at low opacity so
-the paper reads as paper rather than flat colour.
+Used as the base of the wrap itself: drawn into the paper's shape, tinted to the chosen
+wrap colour with the photograph's own light kept, then lit once from the upper left. The
+sheet is a photograph of paper, not a gradient.
 
 ## Not images
 

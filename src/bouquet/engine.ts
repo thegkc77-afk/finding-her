@@ -539,9 +539,9 @@ function drawItem(ctx: CanvasRenderingContext2D, item: Item, depth: number, scal
     } else {
         const { w, h } = headBox(item, layer.a);
         // the contact shadow is what puts the head on the bunch rather than on top of it
-        ctx.shadowColor = 'rgba(40, 16, 8, 0.34)';
-        ctx.shadowBlur = 7;
-        ctx.shadowOffsetY = 3.5;
+        ctx.shadowColor = 'rgba(38, 15, 7, 0.42)';
+        ctx.shadowBlur = 9;
+        ctx.shadowOffsetY = 5;
         ctx.drawImage(art, -w / 2, -h / 2, w, h);
     }
     ctx.restore();
