@@ -598,17 +598,31 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
         // the sheet hangs a little lower than the bunch, so its lip crosses the
         // bottom of the lowest heads instead of their middles
         ctx.save();
-        ctx.translate(0, 4);
+        ctx.translate(160, 348);
+        ctx.scale(0.78, 0.78);
+        ctx.translate(-160, -348);
         drawWrapBack(ctx, comp.vessel);
         ctx.restore();
     }
 
     // the stems only show where the bunch is still open; below that the flowers and
     // the sheet cover them, as they do in a real bunch
+    // no stem shows between the flowers: the run is only painted where a head or a
+    // spray would cover it, so what reaches the paper is green from the flowers
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, STAGE.w, 234);
-    ctx.clip();
+    const covered = new Path2D();
+    for (const item of items) {
+        const layer = layerFor(item);
+        if (isFoliage(item.f)) {
+            // only the base of a spray is masked: its fronds carry their own stems
+            const rad = foliageById(item.f).rad * item.s;
+            covered.ellipse(item.x, item.y, rad * 0.35, rad * 0.35, 0, 0, Math.PI * 2);
+        } else {
+            const { w, h } = headBox(item, layer?.a ?? 1);
+            covered.ellipse(item.x, item.y, w * 0.46, h * 0.46, 0, 0, Math.PI * 2);
+        }
+    }
+    ctx.clip(covered);
     drawStems(ctx, items);
     ctx.restore();
 
@@ -621,7 +635,9 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
 
     if (wrapped) {
         ctx.save();
-        ctx.translate(0, 4);
+        ctx.translate(160, 348);
+        ctx.scale(0.78, 0.78);
+        ctx.translate(-160, -348);
         drawWrapFront(ctx, comp.vessel, grain);
         ctx.restore();
     }

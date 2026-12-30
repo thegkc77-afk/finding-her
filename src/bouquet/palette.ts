@@ -137,15 +137,14 @@ export const SHOWCASE: Composition = {
     vessel: 'kraft',
     ribbon: 'ruby',
     items: [
-        // a small bunch, the way a florist hands one over: four heads with air between
-        // them and two sprigs of green, so the paper shows through the gaps. Adding
-        // more is the user's move, not the default.
-        { f: 'ruscus', colour: 'green', x: 130, y: 262, r: -26.0, s: 2.3 },
-        { f: 'eucalyptus', colour: 'green', x: 190, y: 236, r: 26.0, s: 1.1 },
-        { f: 'rose', colour: 'red', x: 112, y: 132, r: -28.0, s: 1.42 },
-        { f: 'peony', colour: 'pink', x: 170, y: 110, r: 14.0, s: 1.24 },
-        { f: 'carnation', colour: 'red', x: 208, y: 156, r: 24.0, s: 1.12 },
-        { f: 'ranunculus', colour: 'ivory', x: 148, y: 182, r: -6.0, s: 1.3 },
-        { f: 'fern', colour: 'green', x: 160, y: 196, r: -8.0, s: 0.9 },
+        // a small bunch that fills the stage: four large heads gathered tight at the
+        // neck, the way a florist holds one, with two sprigs of green behind them.
+        { f: 'ruscus', colour: 'green', x: 140, y: 268, r: -24.0, s: 2.2 },
+        { f: 'eucalyptus', colour: 'green', x: 184, y: 244, r: 24.0, s: 1.05 },
+        { f: 'peony', colour: 'pink', x: 159, y: 124, r: 12.0, s: 1.5 },
+        { f: 'rose', colour: 'red', x: 124, y: 162, r: -26.0, s: 1.62 },
+        { f: 'carnation', colour: 'red', x: 196, y: 166, r: 22.0, s: 1.4 },
+        { f: 'ranunculus', colour: 'ivory', x: 160, y: 194, r: -6.0, s: 1.44 },
+        { f: 'fern', colour: 'green', x: 168, y: 210, r: -8.0, s: 0.92 },
     ],
 };
