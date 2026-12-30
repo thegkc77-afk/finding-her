@@ -78,11 +78,11 @@ export const SAMPLES: Sample[] = [
     },
     {
         id: 'justbecause',
-        for: 'Faraan',
+        for: 'Farhan',
         tag: "The Valentine's one",
         blurb: 'Pink peonies and lavender, and a line about nothing in particular.',
         bouquet: bouquet({
-            to: 'Faraan',
+            to: 'Farhan',
             from: 'Kabir',
             vessel: 'blush',
             ribbon: 'ivory',
