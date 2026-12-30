@@ -230,10 +230,60 @@ function paperGradient(ctx: CanvasRenderingContext2D, a: string, b: string, c: s
     return g;
 }
 
-function drawWrap(ctx: CanvasRenderingContext2D, id: string, grain: HTMLImageElement | null) {
+/**
+ * The back of the wrap: the inside of the sheet, painted before the stems so the
+ * bunch reads as standing in the paper rather than resting on top of it. Only the
+ * sliver above the front lip is ever visible; the rest is covered by the flowers.
+ */
+function drawWrapBack(ctx: CanvasRenderingContext2D, id: string) {
+    const v = vesselById(id);
+    const paper = new Path2D(WRAP_PAPER);
+
+    ctx.save();
+    ctx.clip(paper);
+    const inner = ctx.createLinearGradient(0, 194, 0, 236);
+    inner.addColorStop(0, v.edge);
+    inner.addColorStop(1, v.c);
+    ctx.fillStyle = inner;
+    ctx.fillRect(80, 186, 160, 60);
+
+    // the shade the bunch casts down into the paper
+    const shade = ctx.createLinearGradient(0, 200, 0, 244);
+    shade.addColorStop(0, 'rgba(38, 18, 8, 0.5)');
+    shade.addColorStop(0.55, 'rgba(38, 18, 8, 0.2)');
+    shade.addColorStop(1, 'rgba(38, 18, 8, 0)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(80, 196, 160, 50);
+    ctx.restore();
+
+    // the back rim, catching the light along its top
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = v.b;
+    ctx.lineWidth = 1.4;
+    ctx.stroke(new Path2D('M94,218 C105,205 117,196 127,200 C137,204 147,197 157,201 C168,205 179,198 188,204 C202,201 216,205 226,218'));
+    ctx.restore();
+}
+
+function drawWrapFront(ctx: CanvasRenderingContext2D, id: string, grain: HTMLImageElement | null) {
+    // the sheet in front of the stems: the whole face, so its own cut edge is the
+    // lip the flowers sit behind
+    const rim = new Path2D('M94,218 C105,205 117,196 127,200 C137,204 147,197 157,201 C168,205 179,198 188,204 C202,201 216,205 226,218');
+
+    // the paper throws a shadow up onto the blooms it covers
+    ctx.save();
+    ctx.filter = 'blur(6px)';
+    ctx.strokeStyle = 'rgba(44, 21, 9, 0.36)';
+    ctx.lineWidth = 9;
+    ctx.stroke(rim);
+    ctx.restore();
+
     const v = vesselById(id);
     const paper = new Path2D(WRAP_PAPER);
     const skirt = new Path2D(WRAP_SKIRT);
+
+    ctx.save();
+    ctx.clip(paper);
 
     ctx.fillStyle = paperGradient(ctx, v.a, v.b, v.c);
     ctx.fill(paper);
@@ -344,6 +394,7 @@ function drawWrap(ctx: CanvasRenderingContext2D, id: string, grain: HTMLImageEle
     ctx.ellipse(160, 351, 8, 1.8, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
+    ctx.restore();
 }
 
 function drawVase(ctx: CanvasRenderingContext2D, id: string) {
@@ -505,15 +556,31 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
         drawItem(ctx, item, depth, k);
     }
 
+    const grain = image(paperGrainSrc, onReady);
+    const wrapped = vesselById(comp.vessel).kind !== 'vase';
+    if (wrapped) {
+        // the sheet hangs a little lower than the bunch, so its lip crosses the
+        // bottom of the lowest heads instead of their middles
+        ctx.save();
+        ctx.translate(0, 13);
+        drawWrapBack(ctx, comp.vessel);
+        ctx.restore();
+    }
+
     drawStems(ctx, items);
 
-    const grain = image(paperGrainSrc, onReady);
-    if (vesselById(comp.vessel).kind === 'vase') drawVase(ctx, comp.vessel);
-    else drawWrap(ctx, comp.vessel, grain);
+    if (!wrapped) drawVase(ctx, comp.vessel);
 
     for (const item of front) {
         const depth = isFoliage(item.f) ? Math.min(1, Math.max(0.76, 0.99 - (item.y - 230) / 260)) : 1;
         drawItem(ctx, item, depth, k);
+    }
+
+    if (wrapped) {
+        ctx.save();
+        ctx.translate(0, 13);
+        drawWrapFront(ctx, comp.vessel, grain);
+        ctx.restore();
     }
 
     drawRibbon(ctx, comp.ribbon);
