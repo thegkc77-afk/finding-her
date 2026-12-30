@@ -1,12 +1,10 @@
 import React from 'react';
 import { Bouquet } from '../bouquet/Bouquet';
-import heroPhoto from '../photos/arr/love.jpg';
-import { FLOWERS, FOLIAGE, HERO_STEMS, PAPERS, RIBBONS, byId } from '../bouquet/catalog';
-import { FlowerHead } from '../bouquet/Flower';
+import { FLOWER_TYPES, FOLIAGE_TYPES, RIBBONS, SHOWCASE, VESSELS } from '../bouquet/palette';
 import { Wordmark } from '../brand/Wordmark';
 import { Link } from '../lib/router';
 import { SAMPLES, sampleHref } from './samples';
-import { ARRANGEMENTS, byArrangement } from '../bouquet/arrangements';
+import { compositionOf } from '../lib/payload';
 import { OCCASIONS } from './occasions';
 import { NewYearSection } from './NewYear';
 import { Petals } from './Petals';
@@ -53,11 +51,7 @@ const FAQ = [
     },
 ];
 
-const POLAROIDS = [
-    { caption: 'for you, tonight', stems: SAMPLES[0].bouquet.stems, paper: SAMPLES[0].bouquet.paper, ribbon: SAMPLES[0].bouquet.ribbon },
-    { caption: 'the first one', stems: SAMPLES[1].bouquet.stems, paper: SAMPLES[1].bouquet.paper, ribbon: SAMPLES[1].bouquet.ribbon },
-    { caption: 'say it softly', stems: HERO_STEMS, paper: 'blush' as const, ribbon: 'ruby' as const },
-];
+const HERO_COMP = { vessel: 'kraft', ribbon: 'ruby', items: SHOWCASE.items };
 
 function HeroStage() {
     const [turn, setTurn] = React.useState(0);
@@ -88,7 +82,7 @@ function HeroStage() {
     return (
         <div className="fh-stage is-photo">
             <div className="fh-stage-sway">
-                <img src={heroPhoto} alt="A bouquet of deep red roses" className="fh-hero-photo" />
+                <Bouquet comp={HERO_COMP} className="fh-hero-bouquet" />
             </div>
             <div className="fh-toast">
                 <span className="fh-toast-dot" />
@@ -209,9 +203,9 @@ export function Landing() {
 
             <div className="fh-band">
                 <div className="fh-wrap fh-band-inner">
-                    <span>{FLOWERS.length} flowers</span>
-                    <span>{FOLIAGE.length} greens</span>
-                    <span>{PAPERS.length} wraps</span>
+                    <span>{FLOWER_TYPES.length} flowers</span>
+                    <span>{FOLIAGE_TYPES.length} greens</span>
+                    <span>{VESSELS.length} wraps</span>
                     <span>{RIBBONS.length} ribbons</span>
                     <span>Every one drawn by hand</span>
                 </div>
@@ -254,7 +248,7 @@ export function Landing() {
                         {OCCASIONS.map((occasion, index) => (
                             <Link key={occasion.id} to={`/create?o=${occasion.id}`} className="fh-occasion">
                                 <span className="fh-occasion-art">
-                                    <img src={ARRANGEMENTS[index % ARRANGEMENTS.length].photo} alt="" />
+                                    <Bouquet comp={{ vessel: occasion.vessel, ribbon: occasion.ribbon, items: occasion.stems }} className="fh-occasion-svg" />
                                 </span>
                                 <span className="fh-occasion-text">
                                     <span className="fh-occasion-label">{occasion.label}</span>
@@ -301,7 +295,7 @@ export function Landing() {
                         {SAMPLES.map((sample) => (
                             <Link key={sample.id} to={sampleHref(sample)} className="fh-example">
                                 <span className="fh-example-art">
-                                    <img src={byArrangement(sample.bouquet.arr).photo} alt="" />
+                                    <Bouquet comp={compositionOf(sample.bouquet)} className="fh-example-svg" />
                                 </span>
                                 <span className="fh-example-body">
                                     <span className="fh-example-tag">{sample.tag}</span>

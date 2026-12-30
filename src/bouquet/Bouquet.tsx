@@ -1,105 +1,139 @@
 import React from 'react';
-import type { Stem } from '../lib/payload';
-import { STAGE, byId, paperById, ribbonById } from './catalog';
-import { FlowerHead } from './Flower';
+import {
+    STAGE,
+    type Composition,
+    type Item,
+    colourById,
+    flowerById,
+    foliageById,
+    isFoliage,
+    ribbonById,
+    vesselById,
+} from './palette';
+import { Bloom, PaletteDefs, Spray } from './Bloom';
 
 type Props = {
-    stems: Stem[];
-    paper: string;
-    ribbon: string;
-    animate?: boolean;
-    interactive?: boolean;
-    selected?: number | null;
-    onMove?: (index: number, x: number, y: number) => void;
-    onSelect?: (index: number | null) => void;
+    comp: Composition;
     className?: string;
+    /** show the tap dots for blooms that carry a line */
+    showDots?: boolean;
+    selected?: number | null;
+    onSelect?: (index: number) => void;
+    /** true on the recipient side: dots only on blooms with lines */
+    linesOnly?: boolean;
+    /** drag a stem to a new spot on the stage */
+    interactive?: boolean;
+    onMove?: (index: number, x: number, y: number) => void;
 };
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const shadow = (id: string, dy = 7, blur = 7, opacity = 0.22) => (
+    <filter id={id} x="-40%" y="-40%" width="180%" height="180%">
+        <feDropShadow dx="0" dy={dy} stdDeviation={blur} floodColor="#2a1208" floodOpacity={opacity} />
+    </filter>
+);
 
-function Paper({ id }: { id: string }) {
-    const paper = paperById(id);
+function Wrap({ id }: { id: string }) {
+    const v = vesselById(id);
     return (
-        <g className="bq-paper">
-            {/* the back sheet, a little wider and lighter */}
-            <path
-                d="M150,292 C124,264 84,222 64,174 Q150,206 236,174 C216,222 176,264 150,292 Z"
-                fill={paper.b}
-            />
-            {/* the front sheet */}
-            <path
-                d="M150,284 C128,258 100,226 92,196 Q150,218 208,196 C200,226 172,258 150,284 Z"
-                fill={paper.a}
-                stroke={paper.edge}
-                strokeWidth={1}
-                strokeOpacity={0.45}
-            />
-            {/* the fold of the top edge */}
-            <path
-                d="M92,196 Q150,218 208,196 Q150,208 92,196 Z"
-                fill={paper.edge}
-                opacity={0.3}
-            />
-            {/* creases running down to the tie */}
-            <path d="M92,196 C110,220 130,248 150,282" stroke={paper.edge} strokeWidth={1} opacity={0.16} fill="none" />
-            <path d="M208,196 C190,220 170,248 150,282" stroke={paper.edge} strokeWidth={1} opacity={0.2} fill="none" />
-            <path d="M150,284 L150,210" stroke={paper.edge} strokeWidth={1} opacity={0.14} />
-            {/* the lit right-hand sheet */}
-            <path d="M208,196 C200,226 172,258 150,284 C180,256 196,226 202,200 Z" fill="#ffffff" opacity={0.3} />
+        <g className="bq-vessel">
+            {/* the cone, lit from the left */}
+            <path d="M160,392 C118,340 74,286 58,236 Q160,272 262,236 C246,286 202,340 160,392 Z" fill={`url(#wrap-${v.id})`} />
+            {/* the back lip of the paper, giving the bunch a mouth */}
+            <path d="M58,236 Q160,272 262,236 Q160,252 58,236 Z" fill={v.c} opacity={0.35} />
+            {/* folds */}
+            <path d="M110,254 C124,296 144,346 160,390" stroke={v.edge} strokeWidth={1.6} opacity={0.22} fill="none" />
+            <path d="M210,254 C196,296 176,346 160,390" stroke={v.edge} strokeWidth={1.6} opacity={0.26} fill="none" />
+            <path d="M74,240 C92,290 124,346 152,388" stroke={v.edge} strokeWidth={1.1} opacity={0.12} fill="none" />
+            <path d="M246,240 C228,290 196,346 168,388" stroke={v.edge} strokeWidth={1.1} opacity={0.14} fill="none" />
+            {/* the lit face */}
+            <path d="M160,392 C118,340 74,286 58,236 Q108,254 132,258 C138,308 148,352 160,392 Z" fill="#ffffff" opacity={0.18} />
+            {/* a soft shadow where the bunch meets the paper */}
+            <ellipse cx={160} cy={244} rx={96} ry={14} fill={v.edge} opacity={0.22} />
         </g>
     );
 }
 
-function Ribbon({ id, delay }: { id: string; delay: number }) {
-    const ribbon = ribbonById(id);
+function Vase({ id }: { id: string }) {
+    const v = vesselById(id);
     return (
-        <g className="bq-ribbon" style={{ ['--d' as string]: `${delay}ms` }}>
-            <path d="M128,248 L172,248 L168,266 L132,266 Z" fill={ribbon.a} />
-            <path d="M128,248 L172,248 L171,253 L129,253 Z" fill={ribbon.b} opacity={0.6} />
-            <path d="M150,264 C143,274 139,281 136,288 L144,289 C147,281 149,275 155,269 Z" fill={ribbon.a} />
-            <path d="M150,264 C157,273 162,280 165,286 L158,288 C154,280 151,274 145,269 Z" fill={ribbon.b} />
-            <path d="M150,259 C137,251 128,254 127,260 C126,266 136,269 150,264 Z" fill={ribbon.b} />
-            <path d="M150,259 C163,251 172,254 173,260 C174,266 164,269 150,264 Z" fill={ribbon.b} />
-            <ellipse cx={150} cy={260} rx={5.8} ry={5} fill={ribbon.a} />
-            <ellipse cx={149} cy={258.5} rx={2.2} ry={1.8} fill={ribbon.b} opacity={0.55} />
+        <g className="bq-vessel">
+            <path
+                d="M104,252 C96,282 88,320 96,352 C104,380 132,390 160,390 C188,390 216,380 224,352 C232,320 224,282 216,252 Z"
+                fill={`url(#vase-${v.id})`}
+            />
+            <ellipse cx={160} cy={252} rx={56} ry={11} fill={v.b} opacity={0.9} />
+            <ellipse cx={160} cy={252} rx={48} ry={8} fill={v.c} opacity={0.55} />
+            {/* highlight down the left of the glass */}
+            <path d="M112,268 C106,300 104,336 112,360 C118,376 126,382 132,384 C118,360 112,312 116,268 Z" fill="#ffffff" opacity={0.34} />
+            <path d="M212,270 C218,304 218,338 210,362" stroke="#ffffff" strokeOpacity={0.22} strokeWidth={5} fill="none" strokeLinecap="round" />
+            <ellipse cx={160} cy={386} rx={64} ry={9} fill={v.edge} opacity={0.25} />
         </g>
+    );
+}
+
+function Ribbon({ id }: { id: string }) {
+    const r = ribbonById(id);
+    return (
+        <g className="bq-ribbon" filter="url(#bow-shadow)">
+            <path d="M124,268 L196,268 L190,288 L130,288 Z" fill={r.a} />
+            <path d="M124,268 L196,268 L194,274 L126,274 Z" fill={r.b} opacity={0.55} />
+            <path d="M160,286 C150,300 144,312 140,324 L150,326 C154,312 157,300 165,290 Z" fill={r.a} />
+            <path d="M160,286 C170,299 178,310 182,320 L173,324 C168,312 164,300 156,290 Z" fill={r.b} />
+            <path d="M160,278 C143,268 130,272 129,280 C128,288 142,292 160,284 Z" fill={r.b} />
+            <path d="M160,278 C177,268 190,272 191,280 C192,288 178,292 160,284 Z" fill={r.b} />
+            <ellipse cx={160} cy={280} rx={7} ry={6} fill={r.a} />
+            <ellipse cx={158.6} cy={278} rx={2.6} ry={2.1} fill={r.b} opacity={0.6} />
+        </g>
+    );
+}
+
+function Stem({ item, index }: { item: Item; index: number }) {
+    const spread = (item.x - STAGE.bindX) * 0.5;
+    const midX = STAGE.bindX + spread * 0.55;
+    const midY = (STAGE.bindY + item.y) / 2;
+    return (
+        <path
+            key={`s${index}`}
+            d={`M${STAGE.bindX},${STAGE.bindY + 6} Q${midX},${midY} ${item.x},${item.y}`}
+            stroke="url(#stem-grad)"
+            strokeWidth={isFoliage(item.f) ? 1.9 : 2.4}
+            fill="none"
+            strokeLinecap="round"
+            opacity={0.92}
+        />
     );
 }
 
 export function Bouquet({
-    stems,
-    paper,
-    ribbon,
-    animate = false,
-    interactive = false,
-    selected = null,
-    onMove,
-    onSelect,
+    comp,
     className,
+    showDots = false,
+    selected = null,
+    onSelect,
+    linesOnly = false,
+    interactive = false,
+    onMove,
 }: Props) {
     const svgRef = React.useRef<SVGSVGElement | null>(null);
     const drag = React.useRef<{ index: number; dx: number; dy: number } | null>(null);
 
     const toStage = (clientX: number, clientY: number) => {
         const svg = svgRef.current;
-        if (!svg) return { x: 150, y: 120 };
+        if (!svg) return { x: STAGE.bindX, y: 160 };
         const rect = svg.getBoundingClientRect();
         const scale = Math.min(rect.width / STAGE.w, rect.height / STAGE.h);
         const offsetX = (rect.width - STAGE.w * scale) / 2;
         const offsetY = (rect.height - STAGE.h * scale) / 2;
-        return {
-            x: (clientX - rect.left - offsetX) / scale,
-            y: (clientY - rect.top - offsetY) / scale,
-        };
+        return { x: (clientX - rect.left - offsetX) / scale, y: (clientY - rect.top - offsetY) / scale };
     };
 
-    const onPointerDown = (index: number) => (event: React.PointerEvent<SVGGElement>) => {
-        if (!interactive) return;
-        event.preventDefault();
-        const head = stems[index];
-        const point = toStage(event.clientX, event.clientY);
-        drag.current = { index, dx: head.x - point.x, dy: head.y - point.y };
+    const startDrag = (index: number) => (event: React.PointerEvent) => {
         onSelect?.(index);
+        if (!interactive || !onMove) return;
+        event.preventDefault();
+        const point = toStage(event.clientX, event.clientY);
+        const item = comp.items[index];
+        drag.current = { index, dx: item.x - point.x, dy: item.y - point.y };
         (event.target as Element).setPointerCapture?.(event.pointerId);
     };
 
@@ -107,99 +141,126 @@ export function Bouquet({
         const current = drag.current;
         if (!current || !onMove) return;
         const point = toStage(event.clientX, event.clientY);
-        onMove(
-            current.index,
-            clamp(Math.round(point.x + current.dx), 52, 248),
-            clamp(Math.round(point.y + current.dy), 30, 148),
-        );
+        onMove(current.index, Math.round(Math.min(276, Math.max(44, point.x + current.dx))), Math.round(Math.min(236, Math.max(34, point.y + current.dy))));
     };
 
     const endDrag = () => {
         drag.current = null;
     };
 
-    const headDelay = (index: number) => 240 + index * 230;
+    const items = comp.items;
+    const blooms = items.map((it, i) => ({ it, i })).filter(({ it }) => !isFoliage(it.f));
+    const withLine = (it: Item) => Boolean((it.line ?? '').trim());
 
     return (
         <svg
             ref={svgRef}
-            className={`bq-svg${animate ? ' bq-anim' : ''}${className ? ` ${className}` : ''}`}
+            className={className}
             viewBox={`0 0 ${STAGE.w} ${STAGE.h}`}
-            role="img"
-            aria-label="A bouquet of flowers"
             onPointerMove={onPointerMove}
             onPointerUp={endDrag}
             onPointerLeave={endDrag}
-            onPointerCancel={endDrag}
+            role="img"
+            aria-label="A bouquet"
+            xmlns="http://www.w3.org/2000/svg"
         >
+            <PaletteDefs />
             <defs>
-                <filter id="bq-shadow" x="-30%" y="-30%" width="160%" height="160%">
-                    <feDropShadow dx="0" dy="5" stdDeviation="6" floodColor="#4d3533" floodOpacity="0.16" />
-                </filter>
-                <radialGradient id="bq-sheen" cx="34%" cy="26%" r="64%">
-                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.8" />
-                    <stop offset="55%" stopColor="#ffffff" stopOpacity="0.16" />
-                    <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-                </radialGradient>
-                <radialGradient id="bq-glow" cx="50%" cy="40%" r="58%">
-                    <stop offset="0%" stopColor="#fffaf1" stopOpacity="0.85" />
-                    <stop offset="100%" stopColor="#fffaf1" stopOpacity="0" />
-                </radialGradient>
+                <linearGradient id="stem-grad" x1="0" y1="1" x2="0" y2="0">
+                    <stop offset="0%" stopColor="#3f5c33" />
+                    <stop offset="60%" stopColor="#5b7a45" />
+                    <stop offset="100%" stopColor="#7d9a5f" />
+                </linearGradient>
+                {[vesselById(comp.vessel)].map((v) => (
+                    <linearGradient key={v.id} id={`wrap-${v.id}`} x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor={v.b} />
+                        <stop offset="46%" stopColor={v.a} />
+                        <stop offset="100%" stopColor={v.c} />
+                    </linearGradient>
+                ))}
+                {[vesselById(comp.vessel)].map((v) => (
+                    <radialGradient key={`v${v.id}`} id={`vase-${v.id}`} cx="34%" cy="30%" r="82%">
+                        <stop offset="0%" stopColor={v.b} />
+                        <stop offset="55%" stopColor={v.a} />
+                        <stop offset="100%" stopColor={v.c} />
+                    </radialGradient>
+                ))}
+                {shadow('bloom-shadow')}
+                {shadow('spray-shadow', 5, 5, 0.18)}
+                {shadow('bow-shadow', 4, 4, 0.24)}
             </defs>
 
-            <g>
-                {stems.map((stem, index) => {
-                    const bend = (stem.x - STAGE.bindX) * 0.45;
-                    return (
-                        <path
-                            key={`stem-${index}`}
-                            className="bq-stem"
-                            d={`M${STAGE.bindX},${STAGE.bindY} C${STAGE.bindX + bend},${STAGE.bindY - 44} ${stem.x - bend * 0.4},${stem.y + 40} ${stem.x},${stem.y}`}
-                            stroke="#6d7f5d"
-                            strokeWidth={2.3}
-                            strokeLinecap="round"
-                            fill="none"
-                            pathLength={100}
-                            style={{ ['--d' as string]: `${120 + index * 40}ms` }}
-                        />
-                    );
-                })}
-
+            {/* stems first: they run from the tie up into the bunch */}
+            <g className="bq-stems">
+                {items.map((item, i) => (
+                    <Stem key={i} item={item} index={i} />
+                ))}
             </g>
 
-            <g className="bq-shadowed">
-                <Paper id={paper} />
-                <Ribbon id={ribbon} delay={animate ? 240 + stems.length * 230 : 0} />
-            </g>
+            {/* the vessel sits behind the bunch so the paper mouth wraps it */}
+            {vesselById(comp.vessel).kind === 'vase' ? <Vase id={comp.vessel} /> : <Wrap id={comp.vessel} />}
 
-            <g className="bq-shadowed">
-                {stems.map((stem, index) => {
-                    const spec = byId(stem.f);
+            {/* items in stack order: later items sit in front */}
+            <g className="bq-items">
+                {items.map((item, i) => {
+                    const dim = selected !== null && selected !== i;
+                    if (isFoliage(item.f)) {
+                        return (
+                            <g
+                                key={i}
+                                transform={`translate(${item.x} ${item.y}) rotate(${item.r}) scale(${item.s})`}
+                                filter="url(#spray-shadow)"
+                                opacity={dim ? 0.92 : 1}
+                                onPointerDown={startDrag(i)}
+                                style={{ cursor: interactive ? 'grab' : 'default' }}
+                            >
+                                <Spray type={item.f} colour={item.colour} rad={foliageById(item.f).rad} />
+                            </g>
+                        );
+                    }
+                    const type = flowerById(item.f);
                     return (
                         <g
-                            key={`head-${index}`}
-                            transform={`translate(${stem.x},${stem.y})`}
-                            className={`bq-head-wrap${selected === index ? ' is-selected' : ''}`}
-                            style={{ touchAction: 'none', cursor: interactive ? 'grab' : 'default' }}
-                            onPointerDown={onPointerDown(index)}
+                            key={i}
+                            transform={`translate(${item.x} ${item.y}) rotate(${item.r}) scale(${item.s})`}
+                            filter="url(#bloom-shadow)"
+                            onPointerDown={startDrag(i)}
+                            style={{ cursor: interactive ? 'grab' : 'default' }}
                         >
-                            <g className="bq-head" style={{ ['--d' as string]: `${headDelay(index)}ms` }}>
-                                <g transform={`rotate(${stem.r}) scale(${stem.s})`}>
-                                    <FlowerHead spec={spec} />
-                                    <circle
-                                        r={spec.rad * 0.92}
-                                        cx={-spec.rad * 0.14}
-                                        cy={-spec.rad * 0.6}
-                                        fill="url(#bq-sheen)"
-                                        opacity={spec.kind === 'flower' ? 0.55 : 0.32}
-                                    />
-                                </g>
-                            </g>
-                            {selected === index ? <circle r={spec.rad + 8} className="bq-select-ring" /> : null}
+                            <Bloom type={item.f} colour={item.colour} rad={type.rad} />
                         </g>
                     );
                 })}
             </g>
+
+            <Ribbon id={comp.ribbon} />
+
+            {/* tap dots, in stage space so they never scale with the bloom */}
+            {showDots ? (
+                <g className="bq-dots">
+                    {blooms.map(({ it, i }) => {
+                        const has = withLine(it);
+                        if (linesOnly && !has) return null;
+                        return (
+                            <g
+                                key={`d${i}`}
+                                className={`bq-dot${has ? ' is-set' : ''}${selected === i ? ' is-on' : ''}`}
+                                onClick={onSelect ? () => onSelect(i) : undefined}
+                                style={{ cursor: onSelect ? 'pointer' : 'default' }}
+                            >
+                                <circle cx={it.x} cy={it.y} r={12} fill="transparent" />
+                                <circle cx={it.x} cy={it.y} r={has ? 6.2 : 5} fill="#fffaf4" stroke="#8d5a45" strokeWidth={1.2} />
+                                {has ? <circle cx={it.x} cy={it.y} r={2.2} fill="#8d2f3f" /> : null}
+                            </g>
+                        );
+                    })}
+                </g>
+            ) : null}
         </svg>
     );
+}
+
+export function colourSwatch(colour: string) {
+    const c = colourById(colour);
+    return c.a;
 }

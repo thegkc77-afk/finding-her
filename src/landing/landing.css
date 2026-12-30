@@ -1792,3 +1792,44 @@ body {
     .fh-hero-bold .fh-stage { width: 100%; }
     .fh-hero-photo { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 42%; border-radius: 18px; }
 }
+
+/* ---------- the composed bouquet (SVG renderer) ---------- */
+.bq-stage svg,
+.bq-bouquet,
+.fh-bouquet,
+.fh-bouquet-svg,
+.fh-hero-bouquet,
+.fh-occasion-svg,
+.fh-example-svg { width: 100%; height: auto; display: block; }
+
+.fh-bouquet-wrap { position: relative; width: 100%; max-width: 430px; margin: 0 auto; }
+
+/* colour strip in the builder */
+.bq-colour-strip { margin-top: 12px; }
+.bq-colour-hint {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: rgba(43, 20, 29, 0.66);
+}
+.bq-colour-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.bq-colour {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(43, 20, 29, 0.18);
+    box-shadow: inset 0 3px 7px rgba(255, 255, 255, 0.45), 0 3px 8px -4px rgba(43, 20, 29, 0.4);
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+.bq-colour:hover { transform: translateY(-2px); }
+.bq-colour span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+.bq-chip.is-on { box-shadow: inset 0 0 0 2px #8d3a4e, 0 8px 18px -12px rgba(43, 20, 29, 0.6); }

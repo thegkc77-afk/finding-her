@@ -1,7 +1,7 @@
 import React from 'react';
-import giftPhoto from '../photos/arr/love.jpg';
-import { byArrangement } from '../bouquet/arrangements';
-import type { Bouquet as BouquetData } from '../lib/payload';
+import { Bouquet } from '../bouquet/Bouquet';
+import { isFoliage } from '../bouquet/palette';
+import { compositionOf, type Bouquet as BouquetData } from '../lib/payload';
 import { Wordmark } from '../brand/Wordmark';
 import { Link } from '../lib/router';
 
@@ -13,15 +13,6 @@ import { Link } from '../lib/router';
  *            sender's note. Tap a bloom, read it, the dashes fill in.
  * keepsake-> "One more thing", the full note, and a way to send one back.
  */
-
-const SPOTS: { x: number; y: number }[] = [
-    { x: 0.47, y: 0.42 },
-    { x: 0.24, y: 0.14 },
-    { x: 0.82, y: 0.58 },
-    { x: 0.2, y: 0.54 },
-    { x: 0.52, y: 0.2 },
-    { x: 0.5, y: 0.78 },
-];
 
 const COPY = {
     en: {
@@ -127,37 +118,38 @@ export function Gift({
 
     const copy = COPY[lang];
 
-    // The sender's own words. A photographed bouquet carries one line per bloom,
-    // in the same places the sender tapped; a legacy drawn bouquet falls back to
-    // splitting the note across the fixed spots.
-    const arrangement = React.useMemo(() => byArrangement(bouquet.arr), [bouquet.arr]);
-
-    const items = React.useMemo(() => {
-        const written = (bouquet.lines ?? []).map((text) => (text ?? '').trim());
-        if (written.some(Boolean)) {
-            return written
-                .map((text, index) => ({ text, spot: arrangement.spots[index] }))
-                .filter((item) => item.text && item.spot);
+    // The sender's own words, one per bloom, in the places they tapped. A bouquet
+    // made before lines existed splits its note across the blooms instead.
+    const comp = React.useMemo(() => {
+        const base = compositionOf(bouquet);
+        const blooms = base.items.map((item, index) => ({ item, index })).filter(({ item }) => !isFoliage(item.f));
+        const notes = new Map<number, string>();
+        blooms.forEach(({ item, index }) => {
+            const line = (item.line ?? '').trim();
+            if (line) notes.set(index, line);
+        });
+        if (notes.size === 0 && bouquet.msg.trim()) {
+            const parts = bouquet.msg
+                .trim()
+                .split(/\n+/)
+                .flatMap((part) => part.split(/(?<=[.!?…])\s+/))
+                .map((part) => part.trim())
+                .filter(Boolean);
+            const chosen = (parts.length ? parts : [bouquet.msg.trim()]).slice(0, Math.min(6, blooms.length));
+            chosen.forEach((text, i) => notes.set(blooms[i].index, text));
         }
-        const raw = (bouquet.msg || '').trim();
-        if (!raw) return [] as { text: string; spot: { x: number; y: number } }[];
-        const parts = raw
-            .split(/\n+/)
-            .flatMap((p) => p.split(/(?<=[.!?…])\s+/))
-            .map((s) => s.trim())
-            .filter(Boolean);
-        const fallbackSpots = bouquet.arr ? arrangement.spots : SPOTS;
-        return (parts.length ? parts : [raw])
-            .slice(0, fallbackSpots.length)
-            .map((text, index) => ({ text, spot: fallbackSpots[index] }));
-    }, [bouquet.lines, bouquet.msg, arrangement]);
+        return {
+            ...base,
+            items: base.items.map((item, index) => (notes.has(index) ? { ...item, line: notes.get(index) } : item)),
+        };
+    }, [bouquet]);
 
-    const spots = items.map((item) => item.spot);
-    const lines = items.map((item) => item.text);
-    const photo = bouquet.arr ? arrangement.photo : giftPhoto;
-    const allFound = found.length >= spots.length;
+    const noted = React.useMemo(() => comp.items.map((item, index) => ({ item, index })).filter(({ item }) => (item.line ?? '').trim()), [comp]);
+    const allFound = noted.length > 0 && found.length >= noted.length;
 
     const tap = (i: number) => {
+        const has = (comp.items[i]?.line ?? '').trim();
+        if (!has) return;
         if (!found.includes(i)) playChime(found.length);
         setOpen(i);
         setFound((f) => (f.includes(i) ? f : [...f, i]));
@@ -217,33 +209,21 @@ export function Gift({
             {phase === 'bouquet' ? (
                 <div className="fh-bouquet-scene">
                     <p className="fh-script">{copy.hint}</p>
-                    <div className="fh-photo-wrap">
-                        <img src={photo} alt={`A bouquet: ${arrangement.name.toLowerCase()}`} className="fh-photo" />
-                        {spots.map((s, i) => (
-                            <button
-                                key={i}
-                                type="button"
-                                className={`fh-spot${found.includes(i) ? ' is-found' : ''}${open === i ? ' is-open' : ''}`}
-                                style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%` }}
-                                onClick={() => tap(i)}
-                                aria-label={found.includes(i) ? 'Read this again' : 'Open this flower'}
-                            >
-                                <span className="fh-spot-dot" />
-                            </button>
-                        ))}
+                    <div className="fh-bouquet-wrap">
+                        <Bouquet comp={comp} showDots linesOnly selected={open} onSelect={tap} className="fh-bouquet-svg" />
                     </div>
 
                     <div className="fh-dashes" aria-hidden="true">
-                        {spots.map((_, i) => (
-                            <span key={i} className={found.includes(i) ? 'is-on' : ''} />
+                        {noted.map(({ index }) => (
+                            <span key={index} className={found.includes(index) ? 'is-on' : ''} />
                         ))}
                         <em>
-                            {found.length} / {spots.length} {copy.found}
+                            {found.length} / {noted.length} {copy.found}
                         </em>
                     </div>
 
                     <div className={`fh-bloom-note${open !== null ? ' is-visible' : ''}`} aria-live="polite">
-                        {open !== null ? <p>{lines[open]}</p> : null}
+                        {open !== null ? <p>{(comp.items[open]?.line ?? '').trim()}</p> : null}
                     </div>
 
                     <button type="button" className="fh-cta" onClick={() => setPhase('keepsake')}>

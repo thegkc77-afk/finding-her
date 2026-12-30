@@ -1,22 +1,26 @@
 // The whole bouquet travels inside the link. No server, no account, no expiry.
 //
-// Two formats are understood on the way in:
-//   v2 (current) a packed binary: fixed field order, dictionary indexes for flowers,
-//                paper and ribbon, varints for the numbers, raw photo bytes.
-//   v1 (legacy)  a base64url of a JSON array. Links made before v2 still open.
+// v3 (current) a packed binary: vessel, ribbon, then every item in stack order
+//              with its type, colour, position, rotation, scale and line.
+// v2, v1       older links still open: v2 was the photographed-arrangement
+//              format, v1 the first drawn bouquet.
 
-import { ALL, PAPERS, RIBBONS } from '../bouquet/catalog';
+import { COLOURS, FLOWER_TYPES, FOLIAGE_TYPES, RIBBONS, VESSELS, isFoliage } from '../bouquet/palette';
 
 export type Stem = {
-    /** flower id from the catalogue */
+    /** flower or foliage id */
     f: string;
-    /** head position in stage units (0..300, 0..400) */
+    /** colour family id */
+    colour: string;
+    /** head position in stage units */
     x: number;
     y: number;
     /** rotation in degrees */
     r: number;
     /** scale */
     s: number;
+    /** the line the sender writes on this bloom */
+    line?: string;
 };
 
 export type Bouquet = {
@@ -24,7 +28,8 @@ export type Bouquet = {
     to: string;
     from: string;
     msg: string;
-    paper: string;
+    /** vessel id: a wrap or a vase */
+    vessel: string;
     ribbon: string;
     stems: Stem[];
     cap: string;
@@ -32,10 +37,8 @@ export type Bouquet = {
     photo: string;
     /** occasion id the gift was made for, e.g. 'newyear'; '' for none */
     occ?: string;
-    /** photographed arrangement id; '' for the drawn-bouquet legacy format */
+    /** legacy: photographed arrangement id from v2 links */
     arr?: string;
-    /** a line per bloom, index-matched to the arrangement's spots */
-    lines?: string[];
 };
 
 export const EMPTY: Bouquet = {
@@ -43,7 +46,7 @@ export const EMPTY: Bouquet = {
     to: '',
     from: '',
     msg: '',
-    paper: 'cream',
+    vessel: 'kraft',
     ribbon: 'ruby',
     stems: [],
     cap: '',
@@ -55,14 +58,15 @@ export const LIMITS = {
     name: 24,
     msg: 320,
     caption: 40,
-    stems: 15,
+    stems: 24,
     line: 90,
-    lines: 6,
+    lines: 24,
     photoChars: 2600,
 };
 
-const FLOWER_IDS = ALL.map((f) => f.id);
-const PAPER_IDS = PAPERS.map((p) => p.id);
+const ITEM_IDS = [...FLOWER_TYPES.map((f) => f.id), ...FOLIAGE_TYPES.map((f) => f.id)];
+const COLOUR_IDS = COLOURS.map((c) => c.id);
+const VESSEL_IDS = VESSELS.map((v) => v.id);
 const RIBBON_IDS = RIBBONS.map((r) => r.id);
 
 const ESCAPE = 255;
@@ -88,8 +92,7 @@ function fromB64(text: string): Uint8Array {
     return out;
 }
 
-const clampText = (value: unknown, max: number): string =>
-    typeof value === 'string' ? value.slice(0, max) : '';
+const clampText = (value: unknown, max: number): string => (typeof value === 'string' ? value.slice(0, max) : '');
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -208,51 +211,44 @@ function bytesToPhoto(code: number, bytes: Uint8Array): string {
 
 /* ---------- encode ---------- */
 
-const FLAGS = { photo: 1, cap: 2, arr: 4 };
+const FLAGS = { photo: 1, cap: 2, occ: 4 };
 
-function encodeV2(b: Bouquet): string {
+function encodeV3(b: Bouquet): string {
     const w = new Writer();
-    w.u8(2);
+    w.u8(3);
 
     const photo = b.photo ? photoToBytes(b.photo) : null;
     const cap = clampText(b.cap, LIMITS.caption);
-    const arr = clampText(b.arr ?? '', 16);
-    const lines = (b.lines ?? []).slice(0, LIMITS.lines).map((line) => clampText(line, LIMITS.line));
-    w.u8((photo ? FLAGS.photo : 0) | (cap ? FLAGS.cap : 0) | (arr ? FLAGS.arr : 0));
+    const occ = clampText(b.occ ?? '', 16);
+    w.u8((photo ? FLAGS.photo : 0) | (cap ? FLAGS.cap : 0) | (occ ? FLAGS.occ : 0));
 
     w.str(clampText(b.to, LIMITS.name));
     w.str(clampText(b.from, LIMITS.name));
     w.str(clampText(b.msg, LIMITS.msg));
 
-    const paperIndex = PAPER_IDS.indexOf(b.paper);
-    if (paperIndex >= 0) w.u8(paperIndex);
-    else {
-        w.u8(ESCAPE);
-        w.str(clampText(b.paper, 20));
-    }
-
-    const ribbonIndex = RIBBON_IDS.indexOf(b.ribbon);
-    if (ribbonIndex >= 0) w.u8(ribbonIndex);
-    else {
-        w.u8(ESCAPE);
-        w.str(clampText(b.ribbon, 20));
-    }
-
-    w.str(clampText(b.occ ?? '', 16));
+    const writeKey = (ids: string[], value: string) => {
+        const index = ids.indexOf(value);
+        if (index >= 0) w.u8(index);
+        else {
+            w.u8(ESCAPE);
+            w.str(value.slice(0, 20));
+        }
+    };
+    writeKey(VESSEL_IDS, b.vessel);
+    writeKey(RIBBON_IDS, b.ribbon);
 
     const stems = b.stems.slice(0, LIMITS.stems);
     w.varint(stems.length);
     for (const stem of stems) {
-        const flowerIndex = FLOWER_IDS.indexOf(stem.f);
-        if (flowerIndex >= 0) w.u8(flowerIndex);
-        else {
-            w.u8(ESCAPE);
-            w.str(String(stem.f).slice(0, 24));
-        }
+        writeKey(ITEM_IDS, stem.f);
+        writeKey(COLOUR_IDS, stem.colour);
         w.varint(Math.max(0, Math.round(stem.x)));
         w.varint(Math.max(0, Math.round(stem.y)));
         w.zig(Math.round(stem.r));
         w.varint(Math.max(0, Math.round(stem.s * 100)));
+        const line = clampText(stem.line ?? '', LIMITS.line);
+        w.u8(line ? 1 : 0);
+        if (line) w.str(line);
     }
 
     if (cap) w.str(cap);
@@ -260,18 +256,57 @@ function encodeV2(b: Bouquet): string {
         w.u8(photo.code);
         w.raw(photo.bytes);
     }
-
-    if (arr) {
-        w.str(arr);
-        w.varint(lines.length);
-        for (const line of lines) w.str(line);
-    }
+    if (occ) w.str(occ);
 
     return toB64(w.done());
 }
 
 /* ---------- decode ---------- */
 
+function readKey(r: Reader, ids: string[], fallback: string): string {
+    const index = r.u8();
+    if (index === ESCAPE) return r.str(20) || fallback;
+    return ids[index] ?? fallback;
+}
+
+function decodeV3(bytes: Uint8Array): Bouquet | null {
+    const r = new Reader(bytes);
+    if (r.u8() !== 3) return null;
+    const flags = r.u8();
+
+    const to = r.str(LIMITS.name);
+    const from = r.str(LIMITS.name);
+    const msg = r.str(LIMITS.msg);
+    const vessel = readKey(r, VESSEL_IDS, 'kraft');
+    const ribbon = readKey(r, RIBBON_IDS, 'ruby');
+
+    const count = Math.min(r.varint(), LIMITS.stems);
+    const stems: Stem[] = [];
+    for (let i = 0; i < count; i += 1) {
+        const f = readKey(r, ITEM_IDS, 'rose');
+        const colour = readKey(r, COLOUR_IDS, 'red');
+        const x = r.varint();
+        const y = r.varint();
+        const rot = r.zig();
+        const scale = r.varint();
+        const hasLine = r.u8();
+        const line = hasLine ? r.str(LIMITS.line) : '';
+        stems.push({ f, colour, x, y, r: rot, s: (scale || 100) / 100, line });
+    }
+
+    const cap = flags & FLAGS.cap ? r.str(LIMITS.caption) : '';
+    let photo = '';
+    if (flags & FLAGS.photo) {
+        const code = r.u8();
+        const raw = r.raw();
+        if (raw.length > 0 && raw.length < 60000) photo = bytesToPhoto(code, raw);
+    }
+    const occ = flags & FLAGS.occ ? r.str(16) : '';
+
+    return { v: 1, to, from, msg, vessel, ribbon, stems, cap, photo, occ };
+}
+
+/** v2: a photographed arrangement plus a line per bloom. Mapped onto the new model. */
 function decodeV2(bytes: Uint8Array): Bouquet | null {
     const r = new Reader(bytes);
     if (r.u8() !== 2) return null;
@@ -280,48 +315,44 @@ function decodeV2(bytes: Uint8Array): Bouquet | null {
     const to = r.str(LIMITS.name);
     const from = r.str(LIMITS.name);
     const msg = r.str(LIMITS.msg);
-
-    const readKey = (ids: string[], fallback: string): string => {
-        const index = r.u8();
-        if (index === ESCAPE) return r.str(20) || fallback;
-        return ids[index] ?? fallback;
-    };
-    const paper = readKey(PAPER_IDS, 'cream');
-    const ribbon = readKey(RIBBON_IDS, 'ruby');
+    const vessel = r.u8() === ESCAPE ? r.str(20) || 'kraft' : 'kraft';
+    const ribbon = readKey(r, RIBBON_IDS, 'ruby');
     const occ = r.str(16);
 
-    const count = Math.min(r.varint(), LIMITS.stems);
+    const count = Math.min(r.varint(), 15);
     const stems: Stem[] = [];
     for (let i = 0; i < count; i += 1) {
-        const index = r.u8();
-        const f = index === ESCAPE ? r.str(24) : FLOWER_IDS[index];
+        if (r.u8() === ESCAPE) r.str(24);
         const x = r.varint();
         const y = r.varint();
         const rot = r.zig();
         const scale = r.varint();
-        if (f) stems.push({ f, x, y, r: rot, s: (scale || 100) / 100 });
+        stems.push({ f: 'rose', colour: 'red', x, y, r: rot, s: (scale || 100) / 100 });
     }
 
-    const cap = flags & FLAGS.cap ? r.str(LIMITS.caption) : '';
-
+    const cap = flags & 2 ? r.str(LIMITS.caption) : '';
     let photo = '';
-    if (flags & FLAGS.photo) {
+    if (flags & 1) {
         const code = r.u8();
-        const bytes = r.raw();
-        if (bytes.length > 0 && bytes.length < 60000) photo = bytesToPhoto(code, bytes);
+        const raw = r.raw();
+        if (raw.length > 0 && raw.length < 60000) photo = bytesToPhoto(code, raw);
     }
-
     let arr = '';
     let lines: string[] = [];
-    if (flags & FLAGS.arr) {
+    if (flags & 4) {
         arr = r.str(16);
-        const lineCount = Math.min(r.varint(), LIMITS.lines);
+        const lineCount = Math.min(r.varint(), 6);
         for (let i = 0; i < lineCount; i += 1) lines.push(r.str(LIMITS.line));
     }
+    // a v2 gift opened now shows the lines it carried, one per bloom it had
+    lines.forEach((line, i) => {
+        if (stems[i]) stems[i].line = line;
+    });
 
-    return { v: 1, to, from, msg, paper, ribbon, stems, cap, photo, occ, arr, lines };
+    return { v: 1, to, from, msg, vessel, ribbon, stems, cap, photo, occ, arr };
 }
 
+/** v1: base64url of a JSON array. */
 function decodeV1(raw: string): Bouquet | null {
     const parsed = JSON.parse(decoder.decode(fromB64(raw)));
     if (!Array.isArray(parsed) || parsed[0] !== 1) return null;
@@ -332,6 +363,7 @@ function decodeV1(raw: string): Bouquet | null {
                   const [f, x, y, r, s] = row as [string, number, number, number, number];
                   return {
                       f: String(f),
+                      colour: 'red',
                       x: Number(x) || 0,
                       y: Number(y) || 0,
                       r: Number(r) || 0,
@@ -345,7 +377,7 @@ function decodeV1(raw: string): Bouquet | null {
         to: clampText(parsed[1], LIMITS.name),
         from: clampText(parsed[2], LIMITS.name),
         msg: clampText(parsed[3], LIMITS.msg),
-        paper: clampText(parsed[4], 20) || 'cream',
+        vessel: clampText(parsed[4], 20) || 'kraft',
         ribbon: clampText(parsed[5], 20) || 'ruby',
         stems,
         cap: clampText(parsed[7], LIMITS.caption),
@@ -356,13 +388,14 @@ function decodeV1(raw: string): Bouquet | null {
 
 /** Pack a bouquet into a URL-safe string. */
 export function encode(b: Bouquet): string {
-    return encodeV2(b);
+    return encodeV3(b);
 }
 
 /** Read a bouquet back. Returns null for anything that is not ours. */
 export function decode(raw: string): Bouquet | null {
     try {
         const bytes = fromB64(raw);
+        if (bytes.length > 0 && bytes[0] === 3) return decodeV3(bytes);
         if (bytes.length > 0 && bytes[0] === 2) return decodeV2(bytes);
     } catch {
         /* fall through to the legacy format */
@@ -374,10 +407,8 @@ export function decode(raw: string): Bouquet | null {
     }
 }
 
-/** The page a bouquet lives on. Inside the hosted viewer the app is served from a
- *  different origin than the address people open, so that case is pinned to the
- *  public address; anywhere else (local dev, another host) the current address wins. */
-export const PAGE_URL = 'https://files.instinct.com/0e6iranbnak8-finding-her';
+/** The address people open. */
+export const PAGE_URL = 'https://thegkc77-afk.github.io/finding-her';
 
 export function pageUrl(): string {
     if (typeof window === 'undefined' || !window.location) return PAGE_URL;
@@ -388,7 +419,7 @@ export function pageUrl(): string {
 }
 
 export function giftUrl(b: Bouquet): string {
-    return `${pageUrl()}/g/${encode(b)}`;
+    return `${pageUrl()}/#/g/${encode(b)}`;
 }
 
 /** Pull a payload out of a hash, a query string or a /g/ path segment. */
@@ -396,7 +427,6 @@ export function readPayload(): Bouquet | null {
     if (typeof window === 'undefined' || !window.location) return null;
     const { hash, search, pathname } = window.location;
     const candidates: string[] = [];
-    // the viewer passes the part of the link after the page address into the page as a route
     const routeHash = /\/g\/([A-Za-z0-9\-_]+)/.exec(decodeURIComponent(hash));
     if (routeHash) candidates.push(routeHash[1]);
     const hashMatch = /[#&]b=([A-Za-z0-9\-_]+)/.exec(hash);
@@ -410,4 +440,21 @@ export function readPayload(): Bouquet | null {
         if (bouquet && bouquet.stems.length > 0) return bouquet;
     }
     return null;
+}
+
+/** Build the model the renderer wants from a decoded bouquet. */
+export function compositionOf(b: Bouquet) {
+    return {
+        vessel: b.vessel,
+        ribbon: b.ribbon,
+        items: b.stems.map((s) => ({
+            f: s.f,
+            colour: s.colour || (isFoliage(s.f) ? 'green' : 'red'),
+            x: s.x,
+            y: s.y,
+            r: s.r,
+            s: s.s,
+            line: s.line,
+        })),
+    };
 }

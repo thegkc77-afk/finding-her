@@ -98,9 +98,7 @@ export function NewYearSection() {
                         <div className="fh-ny-stage-inner">
                             {NEW_YEAR ? (
                                 <Bouquet
-                                    stems={NEW_YEAR.stems}
-                                    paper={NEW_YEAR.paper}
-                                    ribbon={NEW_YEAR.ribbon}
+                                    comp={{ vessel: NEW_YEAR.vessel, ribbon: NEW_YEAR.ribbon, items: NEW_YEAR.stems }}
                                     className="fh-bouquet fh-ny-bouquet"
                                 />
                             ) : null}
