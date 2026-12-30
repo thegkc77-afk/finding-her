@@ -11,6 +11,7 @@ import {
     vesselById,
 } from './palette';
 import { Bloom, PaletteDefs, Spray } from './Bloom';
+import paperGrain from '../photos/paper-kraft.webp';
 
 type Props = {
     comp: Composition;
@@ -34,32 +35,46 @@ const shadow = (id: string, dy = 5, blur = 5, opacity = 0.15) => (
 
 function Wrap({ id }: { id: string }) {
     const v = vesselById(id);
+    // the paper hugs the stems: a narrow funnel from the tie up to a mouth only a
+    // little wider than the bunch, so the flowers, not the paper, are the mass
+    const paper = 'M94,218 C98,256 120,300 143,332 L177,332 C200,300 222,256 226,218 C196,206 124,206 94,218 Z';
     return (
         <g className="bq-vessel">
-            {/* the inside of the paper, seen through the mouth behind the stems */}
-            <path d="M72,214 C110,240 210,240 248,214 C240,258 216,288 190,306 L130,306 C104,288 80,258 72,214 Z" fill={v.c} opacity={0.45} />
-            {/* the sheet: wide mouth, gathered to the tie, then a short flare of paper below */}
-            <path
-                d="M66,212 C74,252 104,286 128,306 C136,314 142,320 145,324 L175,324 C178,320 184,314 192,306 C216,286 246,252 254,212 C214,232 106,232 66,212 Z"
-                fill={`url(#wrap-${v.id})`}
-            />
-            <path
-                d="M145,322 L175,322 C178,342 186,366 196,388 C174,396 150,396 128,388 C138,364 144,342 145,322 Z"
-                fill={`url(#wrap-${v.id})`}
+            <defs>
+                <clipPath id="wrap-clip">
+                    <path d={paper} />
+                </clipPath>
+            </defs>
+            <path d={paper} fill={`url(#wrap-${v.id})`} />
+            {/* paper grain, so the sheet is not a flat fill */}
+            <image
+                href={paperGrain}
+                x={90}
+                y={208}
+                width={140}
+                height={130}
+                preserveAspectRatio="xMidYMid slice"
+                clipPath="url(#wrap-clip)"
+                opacity={0.3}
+                style={{ mixBlendMode: 'multiply' }}
             />
             {/* the cut edge of the paper across the mouth */}
-            <path d="M66,212 C106,230 214,230 254,212 C246,222 226,231 204,234 C168,240 128,238 98,230 C84,227 70,220 66,212 Z" fill={v.b} opacity={0.85} />
+            <path d="M94,218 C124,205 196,205 226,218 C221,224 208,228 194,229 C170,231 142,230 120,227 C108,226 98,223 94,218 Z" fill={v.b} opacity={0.75} />
             {/* folds gathering to the tie */}
-            <path d="M96,220 C114,252 132,288 148,318" stroke={v.edge} strokeWidth={1.5} opacity={0.26} fill="none" />
-            <path d="M224,220 C206,252 188,288 172,318" stroke={v.edge} strokeWidth={1.5} opacity={0.3} fill="none" />
-            <path d="M128,226 C138,258 148,292 157,318" stroke={v.edge} strokeWidth={1} opacity={0.14} fill="none" />
-            <path d="M192,226 C182,258 172,292 163,318" stroke={v.edge} strokeWidth={1} opacity={0.16} fill="none" />
-            {/* the lit face down the left of the cone */}
-            <path d="M66,212 C74,252 104,286 128,306 L145,322 L136,244 C112,236 78,222 66,212 Z" fill="#ffffff" opacity={0.16} />
+            <path d="M112,222 C122,256 134,298 147,330" stroke={v.edge} strokeWidth={1.4} opacity={0.24} fill="none" />
+            <path d="M208,222 C198,256 186,298 173,330" stroke={v.edge} strokeWidth={1.4} opacity={0.28} fill="none" />
+            <path d="M136,224 C143,258 151,298 157,330" stroke={v.edge} strokeWidth={0.9} opacity={0.12} fill="none" />
+            <path d="M184,224 C177,258 169,298 163,330" stroke={v.edge} strokeWidth={0.9} opacity={0.14} fill="none" />
+            {/* the lit face down the left of the paper */}
+            <path d="M94,218 C98,256 120,300 143,332 L150,332 L142,226 C126,216 104,216 94,218 Z" fill="#ffffff" opacity={0.14} />
             {/* the shade the bunch casts into the paper */}
-            <path d="M76,216 C110,240 210,240 244,216 C232,238 198,250 160,250 C122,250 88,238 76,216 Z" fill={v.edge} opacity={0.24} />
-            {/* a soft shadow where the paper meets the table */}
-            <ellipse cx={160} cy={390} rx={42} ry={5} fill={v.edge} opacity={0.16} />
+            <path d="M98,216 C122,208 198,208 222,216 C214,232 192,241 160,241 C128,241 106,232 98,216 Z" fill={v.edge} opacity={0.24} />
+            {/* the gathered stems below the tie, cut square */}
+            <path d="M152,330 C150,352 151,372 153,388 L167,388 C169,372 170,352 168,330 Z" fill="url(#stem-bundle)" />
+            <path d="M154,331 C153,352 154,372 155,388" stroke="#41603a" strokeWidth={1.3} opacity={0.5} fill="none" />
+            <path d="M160,331 L160,388" stroke="#4f6f3e" strokeWidth={1.2} opacity={0.45} fill="none" />
+            <path d="M166,331 C167,352 166,372 165,388" stroke="#41603a" strokeWidth={1.3} opacity={0.5} fill="none" />
+            <ellipse cx={160} cy={388} rx={10} ry={2.6} fill="#3d5530" opacity={0.8} />
         </g>
     );
 }
@@ -176,6 +191,11 @@ export function Bouquet({
         >
             <PaletteDefs />
             <defs>
+                <linearGradient id="stem-bundle" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#3c5730" />
+                    <stop offset="35%" stopColor="#5a7a45" />
+                    <stop offset="100%" stopColor="#33492a" />
+                </linearGradient>
                 <linearGradient id="stem-grad" x1="0" y1="1" x2="0" y2="0">
                     <stop offset="0%" stopColor="#3f5c33" />
                     <stop offset="60%" stopColor="#5b7a45" />
@@ -202,9 +222,9 @@ export function Bouquet({
 
             {/* stems first: they run from the tie up into the bunch */}
             <g className="bq-stems">
-                {items.map((item, i) => (
-                    <Stem key={i} item={item} index={i} />
-                ))}
+                {items.map((item, i) =>
+                    isFoliage(item.f) ? null : <Stem key={i} item={item} index={i} />,
+                )}
             </g>
 
             {/* the vessel sits behind the bunch so the paper mouth wraps it */}
