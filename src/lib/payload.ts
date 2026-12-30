@@ -5,7 +5,7 @@
 // v2, v1       older links still open: v2 was the photographed-arrangement
 //              format, v1 the first drawn bouquet.
 
-import { COLOURS, FLOWER_TYPES, FOLIAGE_TYPES, RIBBONS, VESSELS, isFoliage } from '../bouquet/palette';
+import { COLOURS, RIBBONS, VESSELS, isFoliage } from '../bouquet/palette';
 
 export type Stem = {
     /** flower or foliage id */
@@ -64,7 +64,23 @@ export const LIMITS = {
     photoChars: 2600,
 };
 
-const ITEM_IDS = [...FLOWER_TYPES.map((f) => f.id), ...FOLIAGE_TYPES.map((f) => f.id)];
+// This list is the wire format: items are keyed by their index, so append only.
+// Never reorder or remove an id, or a link made earlier opens as a different flower.
+const ITEM_IDS = [
+    'rose',
+    'peony',
+    'tulip',
+    'ranunculus',
+    'sunflower',
+    'daisy',
+    'hydrangea',
+    'carnation',
+    'eucalyptus',
+    'ruscus',
+    'fern',
+    'palm',
+    'gypsophila',
+];
 const COLOUR_IDS = COLOURS.map((c) => c.id);
 const VESSEL_IDS = VESSELS.map((v) => v.id);
 const RIBBON_IDS = RIBBONS.map((r) => r.id);

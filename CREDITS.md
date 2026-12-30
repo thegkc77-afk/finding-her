@@ -45,15 +45,26 @@ are tinted through a luminance map that keeps the photograph's own light and sha
 | `src/photos/blooms/daisy-white.webp` | Pexels photo 8797772, https://www.pexels.com/photo/8797772/ (White Daisy with a Yellow Eye) | Julissa Pires | Pexels licence: free for commercial use, no attribution required |
 | `src/photos/blooms/daisy-pink.webp` | Pexels photo 2449543, https://www.pexels.com/photo/2449543/ (White Daisy Flower Bloom) | Aaron Burden | Pexels licence: free for commercial use, no attribution required |
 | `src/photos/blooms/sunflower-yellow.webp` | Pexels photo 27667012, https://www.pexels.com/photo/27667012/ (Sunflower Head) | Ant Armada | Pexels licence: free for commercial use, no attribution required |
-| `src/photos/blooms/eucalyptus.webp` | Pexels photo 37215213, https://www.pexels.com/photo/37215213/ (Eucalyptus Sprig) | Anindo Santra | Pexels licence: free for commercial use, no attribution required |
-| `src/photos/blooms/ruscus.webp` | Pexels photo 6614220, https://www.pexels.com/photo/6614220/ (Green Ruscus Sprig) | Anna Tarazevich | Pexels licence: free for commercial use, no attribution required |
+| `src/photos/blooms/eucalyptus.webp` | Pexels photo 40317046, https://www.pexels.com/photo/40317046/ (Fresh Eucalyptus Branch with Green Leaves on White) | Fiona Murray | Pexels licence: free for commercial use, no attribution required |
+| `src/photos/blooms/ruscus.webp` | Pexels photo 37215213, https://www.pexels.com/photo/37215213/ (Green Leafy Sprig) | Anindo Santra | Pexels licence: free for commercial use, no attribution required |
 | `src/photos/blooms/fern.webp` | Pexels photo 3248615, https://www.pexels.com/photo/3248615/ (Fern Frond) | Kampanat Ruttanadakul | Pexels licence: free for commercial use, no attribution required |
-| `src/photos/blooms/gypsophila.webp` | Pexels photo 20304137, https://www.pexels.com/photo/20304137/ (Baby's Breath Spray) | Adrianna CA | Pexels licence: free for commercial use, no attribution required |
 
 All cut-outs made 30 Dec 2026, resized to 560px on the long edge and saved as WebP with alpha.
+
+The greenery cut-outs keep their stems, so each frond runs down into the bunch at the tie
+instead of floating at flower height.
+
+## Paper texture
+
+| File | Source | Photographer | Licence |
+| --- | --- | --- | --- |
+| `src/photos/paper-kraft.webp` | Pexels photo 20818883, https://www.pexels.com/photo/20818883/ (Close-up of the Brown Surface of Kraft Paper) | Артем Дворецкий | Pexels licence: free for commercial use, no attribution required |
+
+Desaturated and contrast-lowered, then multiplied through the wrap's shape at low opacity so
+the paper reads as paper rather than flat colour.
 
 ## Not images
 
 
-The envelope, wax seal, dashes and the paper texture are drawn in CSS and SVG inside this
-repo. No AI-generated imagery is used anywhere.
+The envelope, wax seal and dashes are drawn in CSS and SVG inside this repo. No
+AI-generated imagery is used anywhere.

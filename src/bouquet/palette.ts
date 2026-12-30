@@ -51,17 +51,22 @@ export const FLOWER_TYPES: FlowerType[] = [
 
 export type FoliageType = { id: string; name: string; rad: number };
 
+// Only greens we have a real photograph of: a soft-leaved eucalyptus, a dark
+// ruscus and a fine fern. Anything without a photograph would sit in the bunch as
+// drawn art next to real flowers, which reads as pasted on.
 export const FOLIAGE_TYPES: FoliageType[] = [
-    { id: 'eucalyptus', name: 'Eucalyptus', rad: 24 },
-    { id: 'ruscus', name: 'Ruscus', rad: 24 },
-    { id: 'fern', name: 'Fern', rad: 26 },
-    { id: 'palm', name: 'Palm', rad: 26 },
-    { id: 'gypsophila', name: "Baby's breath", rad: 20 },
+    { id: 'eucalyptus', name: 'Eucalyptus', rad: 26 },
+    { id: 'ruscus', name: 'Ruscus', rad: 26 },
+    { id: 'fern', name: 'Fern', rad: 27 },
 ];
+
+/** Greens that are no longer offered, kept so links made earlier still open. */
+export const LEGACY_FOLIAGE = ['palm', 'gypsophila'];
 
 export const flowerById = (id: string): FlowerType => FLOWER_TYPES.find((f) => f.id === id) ?? FLOWER_TYPES[0];
 export const foliageById = (id: string): FoliageType => FOLIAGE_TYPES.find((f) => f.id === id) ?? FOLIAGE_TYPES[0];
-export const isFoliage = (id: string): boolean => FOLIAGE_TYPES.some((f) => f.id === id);
+export const isFoliage = (id: string): boolean =>
+    FOLIAGE_TYPES.some((f) => f.id === id) || LEGACY_FOLIAGE.includes(id);
 
 export type Vessel = { id: string; name: string; kind: 'wrap' | 'vase'; a: string; b: string; c: string; edge: string };
 
@@ -132,16 +137,17 @@ export const SHOWCASE: Composition = {
     vessel: 'kraft',
     ribbon: 'ruby',
     items: [
-        // greenery: each sprig is rooted at the tie but sits with its base tucked inside
-        // the bunch, so the frond comes up between the flowers and its tip sweeps past the
-        // edge. Uneven lengths and angles, the left side fuller, nothing mirrored.
-        { f: 'eucalyptus', colour: 'green', x: 126, y: 244, r: -46, s: 1.75 },
-        { f: 'ruscus', colour: 'green', x: 116, y: 250, r: -64, s: 1.55 },
-        { f: 'gypsophila', colour: 'green', x: 132, y: 236, r: -26, s: 1.15 },
-        { f: 'fern', colour: 'green', x: 150, y: 240, r: -14, s: 1.35 },
-        { f: 'eucalyptus', colour: 'green', x: 198, y: 240, r: 40, s: 1.5 },
-        { f: 'ruscus', colour: 'green', x: 208, y: 246, r: 62, s: 1.35 },
-        { f: 'gypsophila', colour: 'green', x: 190, y: 234, r: 22, s: 1.0 },
+        // greenery: every sprig is rooted at the tie, its base tucked inside the bunch,
+        // so the frond comes up from inside the paper and its tip sweeps past the edge.
+        // The left carries the mass; the right is shorter, lower and thinner. Nothing
+        // is mirrored, and the three lengths are all different.
+        { f: 'ruscus', colour: 'green', x: 124, y: 262, r: -24, s: 2.15 },
+        { f: 'fern', colour: 'green', x: 146, y: 258, r: -16, s: 1.7 },
+        { f: 'eucalyptus', colour: 'green', x: 108, y: 254, r: -66, s: 1.15 },
+        { f: 'ruscus', colour: 'green', x: 138, y: 272, r: -66, s: 0.85 },
+        { f: 'ruscus', colour: 'green', x: 208, y: 252, r: 30, s: 1.2 },
+        { f: 'eucalyptus', colour: 'green', x: 202, y: 248, r: 46, s: 0.98 },
+        { f: 'ruscus', colour: 'green', x: 216, y: 272, r: 72, s: 0.9 },
         // the bunch: back row small, front row large and hanging over the paper lip
         { f: 'rose', colour: 'ivory', x: 118, y: 98, r: -8, s: 0.98 },
         { f: 'hydrangea', colour: 'white', x: 160, y: 92, r: 4, s: 0.94 },
@@ -156,7 +162,7 @@ export const SHOWCASE: Composition = {
         { f: 'ranunculus', colour: 'ivory', x: 130, y: 214, r: -6, s: 1.05 },
         { f: 'carnation', colour: 'red', x: 180, y: 214, r: 7, s: 1.02 },
         // front layer: two tips that push through the flowers, so the greenery is inside the bunch
-        { f: 'gypsophila', colour: 'green', x: 140, y: 206, r: -16, s: 0.85 },
-        { f: 'fern', colour: 'green', x: 172, y: 200, r: 14, s: 0.9 },
+        { f: 'fern', colour: 'green', x: 158, y: 196, r: -10, s: 0.95 },
+        { f: 'eucalyptus', colour: 'green', x: 186, y: 208, r: 34, s: 0.7 },
     ],
 };

@@ -27,7 +27,6 @@ import sunYellow from '../photos/blooms/sunflower-yellow.webp';
 import eucalyptus from '../photos/blooms/eucalyptus.webp';
 import ruscus from '../photos/blooms/ruscus.webp';
 import fern from '../photos/blooms/fern.webp';
-import gypsophila from '../photos/blooms/gypsophila.webp';
 
 /** One cut-out: the file and its width / height, so the layer keeps its true shape. */
 export type Shot = { src: string; a: number };
@@ -64,10 +63,9 @@ export const BLOOM_PHOTOS: Record<string, BloomPhotos> = {
 };
 
 export const SPRAY_PHOTOS: Record<string, Shot> = {
-    eucalyptus: shot(eucalyptus, 0.82),
-    ruscus: shot(ruscus, 1.83),
+    eucalyptus: shot(eucalyptus, 0.823),
+    ruscus: shot(ruscus, 0.82),
     fern: shot(fern, 1.682),
-    gypsophila: shot(gypsophila, 1.605),
 };
 
 /** The layer to draw for a type in a colour, and whether it needs a tint. */
