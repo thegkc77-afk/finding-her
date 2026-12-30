@@ -217,7 +217,9 @@ const STEM_GREEN = { deep: '#3a5730', lit: '#7f9a5f' };
 
 /* ------------------------------------------------------------------ vessel */
 
-const WRAP_PAPER = 'M94,218 C98,256 120,300 143,332 L177,332 C200,300 222,256 226,218 C196,206 124,206 94,218 Z';
+const WRAP_PAPER =
+    'M94,218 C98,256 120,300 143,332 L177,332 C200,300 222,256 226,218 ' +
+    'C216,205 202,201 188,204 C179,198 168,205 157,201 C147,197 137,204 127,200 C117,196 105,205 94,218 Z';
 const WRAP_SKIRT = 'M146,326 C145,336 146,345 148,350 C152,354 168,354 172,350 C174,345 175,336 174,326 Z';
 
 function paperGradient(ctx: CanvasRenderingContext2D, a: string, b: string, c: string) {
@@ -248,7 +250,12 @@ function drawWrap(ctx: CanvasRenderingContext2D, id: string, grain: HTMLImageEle
     // the cut edge of the paper across the mouth
     ctx.globalAlpha = 0.75;
     ctx.fillStyle = v.b;
-    ctx.fill(new Path2D('M94,218 C124,205 196,205 226,218 C221,224 208,228 194,229 C170,231 142,230 120,227 C108,226 98,223 94,218 Z'));
+    ctx.fill(
+        new Path2D(
+            'M94,218 C105,205 117,196 127,200 C137,204 147,197 157,201 C168,205 179,198 188,204 C202,201 216,205 226,218 ' +
+                'C221,226 208,231 194,233 C170,236 142,235 120,231 C108,229 98,224 94,218 Z'
+        )
+    );
     ctx.globalAlpha = 1;
 
     // folds gathering to the tie
@@ -267,9 +274,27 @@ function drawWrap(ctx: CanvasRenderingContext2D, id: string, grain: HTMLImageEle
     ctx.globalAlpha = 1;
 
     // the lit face down the left of the paper
-    ctx.globalAlpha = 0.14;
+    ctx.globalAlpha = 0.07;
     ctx.fillStyle = '#ffffff';
     ctx.fill(new Path2D('M94,218 C98,256 120,300 143,332 L150,332 L142,226 C126,216 104,216 94,218 Z'));
+    ctx.globalAlpha = 1;
+
+    // rolled creases across the paper, the way a sheet bends round a bunch
+    ctx.strokeStyle = v.edge;
+    const creases: [string, number, number][] = [
+        ['M100,240 C126,247 194,247 220,240', 1.1, 0.16],
+        ['M106,262 C130,269 190,269 214,262', 1.0, 0.12],
+        ['M114,286 C134,292 186,292 206,286', 0.9, 0.09],
+    ];
+    for (const [d, lw, alpha] of creases) {
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = lw;
+        ctx.stroke(new Path2D(d));
+    }
+    ctx.globalAlpha = 0.1;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.6;
+    ctx.stroke(new Path2D('M102,236 C128,243 192,243 218,236'));
     ctx.globalAlpha = 1;
 
     // the shade the bunch casts into the paper

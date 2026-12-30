@@ -171,9 +171,17 @@ export function Bouquet({
                                     onClick={onSelect ? () => onSelect(i) : undefined}
                                     style={{ cursor: onSelect ? 'pointer' : 'default' }}
                                 >
-                                    <circle cx={it.x} cy={it.y} r={12} fill="transparent" />
-                                    <circle cx={it.x} cy={it.y} r={has ? 6.2 : 5} fill="#fffaf4" stroke="#8d5a45" strokeWidth={1.2} />
-                                    {has ? <circle cx={it.x} cy={it.y} r={2.2} fill="#8d2f3f" /> : null}
+                                    <circle cx={it.x} cy={it.y} r={13} fill="transparent" />
+                                    <circle
+                                        cx={it.x}
+                                        cy={it.y}
+                                        r={has ? 4.6 : 3.6}
+                                        fill="#fffaf4"
+                                        stroke="#8d5a45"
+                                        strokeWidth={1}
+                                        opacity={selected === i || has ? 0.95 : 0.55}
+                                    />
+                                    {has ? <circle cx={it.x} cy={it.y} r={1.6} fill="#8d2f3f" /> : null}
                                 </g>
                             );
                         })}

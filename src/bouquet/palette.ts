@@ -71,8 +71,8 @@ export const isFoliage = (id: string): boolean =>
 export type Vessel = { id: string; name: string; kind: 'wrap' | 'vase'; a: string; b: string; c: string; edge: string };
 
 export const VESSELS: Vessel[] = [
-    { id: 'kraft', name: 'Kraft wrap', kind: 'wrap', a: '#d9b98c', b: '#e8cfae', c: '#a98254', edge: '#8f6a3f' },
-    { id: 'ivory', name: 'Ivory wrap', kind: 'wrap', a: '#efe3cd', b: '#fbf4e6', c: '#c8b594', edge: '#a89272' },
+    { id: 'kraft', name: 'Kraft wrap', kind: 'wrap', a: '#c9a878', b: '#dcbf97', c: '#96703f', edge: '#77542e' },
+    { id: 'ivory', name: 'Ivory wrap', kind: 'wrap', a: '#e6d8bf', b: '#f5ead6', c: '#bda88a', edge: '#9c8768' },
     { id: 'blush', name: 'Blush wrap', kind: 'wrap', a: '#e9c3c0', b: '#f8dedb', c: '#c0928f', edge: '#a27673' },
     { id: 'slate', name: 'Slate wrap', kind: 'wrap', a: '#9aa3ab', b: '#b9c1c8', c: '#6e777f', edge: '#565e65' },
     { id: 'flint', name: 'Flint vase', kind: 'vase', a: '#cfd2cf', b: '#eceeea', c: '#8f938f', edge: '#6c706c' },
