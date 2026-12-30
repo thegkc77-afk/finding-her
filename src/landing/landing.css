@@ -1634,7 +1634,7 @@ body {
 }
 
 /* the drawn bouquet gets a soft cast shadow so it sits in the light */
-.fh-bouquet, .bq-bouquet { filter: drop-shadow(0 16px 26px rgba(74, 30, 44, 0.14)); }
+.fh-bouquet, .bq-bouquet { /* no shadow on the bunch as a whole: the heads carry their own contact shadow */ }
 
 /* builder: the blush preview panel from the reference builder */
 .bq-app { background: #fff8f2; }

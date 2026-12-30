@@ -1551,3 +1551,10 @@ body {
     }
     .bq-app { padding-bottom: 88px; }
 }
+
+/* The tap dots are an affordance, not part of the bouquet: they stay invisible
+   until the pointer is on the stage, or a bloom has been chosen. */
+.bq-dot-mark { opacity: 0; transition: opacity 140ms ease; }
+.bq-stage:hover .bq-dot-mark,
+.bq-dot.is-set .bq-dot-mark,
+.bq-dot.is-on .bq-dot-mark { opacity: 0.92; }

@@ -653,7 +653,6 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
     // sheet where the paper will not cover it.
     ctx.save();
     ctx.clip(roomFor(0));
-    ctx.clip(bunchSilhouette(items));
     for (const item of back) {
         const depth = Math.min(1, Math.max(0.74, 0.99 - (item.y - 230) / 300));
         drawItem(ctx, item, depth, k);
@@ -684,7 +683,6 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
 
     ctx.save();
     if (wrapped) ctx.clip(roomFor(0));
-    ctx.clip(bunchSilhouette(items));
     drawStemEnds(ctx, items);
     if (!wrapped) drawVase(ctx, comp.vessel);
     for (const item of behind) {
@@ -704,7 +702,6 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
 
     ctx.save();
     if (wrapped) ctx.clip(lipSky(40));
-    ctx.clip(bunchSilhouette(items));
     for (const item of spill) drawItem(ctx, item, 1, k);
     ctx.restore();
 

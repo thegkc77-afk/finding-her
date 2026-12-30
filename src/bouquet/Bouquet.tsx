@@ -173,13 +173,13 @@ export function Bouquet({
                                 >
                                     <circle cx={it.x} cy={it.y} r={13} fill="transparent" />
                                     <circle
+                                        className="bq-dot-mark"
                                         cx={it.x}
                                         cy={it.y}
                                         r={has ? 4.6 : 3.6}
                                         fill="#fffaf4"
                                         stroke="#8d5a45"
                                         strokeWidth={1}
-                                        opacity={selected === i || has ? 0.95 : 0.55}
                                     />
                                     {has ? <circle cx={it.x} cy={it.y} r={1.6} fill="#8d2f3f" /> : null}
                                 </g>
