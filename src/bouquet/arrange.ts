@@ -27,7 +27,7 @@ function rowShape(count: number): number[] {
 function rowMetrics(rows: number) {
     if (rows <= 1) return { ys: [160], spread: 0, width: 70 };
     if (rows === 2) return { ys: [120, 186], spread: 58, width: 86 };
-    if (rows === 3) return { ys: [92, 142, 190], spread: 54, width: 88 };
+    if (rows === 3) return { ys: [92, 142, 198], spread: 54, width: 88 };
     return { ys: [84, 124, 164, 202], spread: 48, width: 78 };
 }
 
@@ -81,10 +81,10 @@ export function arrange(items: Item[], pose: Pose = 0): Item[] {
     // greenery: heavy left, lighter and higher right, small behind the crown
     const greenPlaces: [number, number, number, number][] = [
         [112, 172, -40, 0.95],
-        [212, 160, 34, 0.8],
+        [196, 142, 12, 0.62],
         [160, 116, 4, 0.6],
         [100, 138, -56, 0.7],
-        [222, 186, 50, 0.62],
+        [200, 158, 18, 0.52],
     ];
     const laidGreens = greens.map((green, i) => {
         const [x, y, r, s] = greenPlaces[i % greenPlaces.length];

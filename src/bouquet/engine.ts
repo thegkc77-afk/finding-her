@@ -191,8 +191,8 @@ function headBox(item: Item, a: number) {
 /* ------------------------------------------------------------------ vessel */
 
 const WRAP_PAPER =
-    'M94,218 C98,256 120,300 143,332 L177,332 C200,300 222,256 226,218 ' +
-    'C216,205 202,201 188,204 C179,198 168,205 157,201 C147,197 137,204 127,200 C117,196 105,205 94,218 Z';
+    'M94,224 C98,258 120,302 143,334 L177,334 C200,302 222,258 226,224 ' +
+    'C216,196 202,188 188,194 C179,187 168,196 157,190 C147,185 137,196 127,189 C117,184 105,196 94,224 Z';
 const WRAP_SKIRT = 'M146,326 C145,336 146,345 148,350 C152,354 168,354 172,350 C174,345 175,336 174,326 Z';
 
 function paperGradient(ctx: CanvasRenderingContext2D, a: string, b: string, c: string) {
@@ -493,7 +493,7 @@ function drawItem(ctx: CanvasRenderingContext2D, item: Item, depth: number, scal
     if (light < 0.995) filters.push(`brightness(${light.toFixed(3)})`);
     // watercolour dries paler than the flower; a little more colour and contrast
     // keeps the painted bunch as deep as the rest of the page
-    if (!isFoliage(item.f)) filters.push('saturate(1.2)', 'contrast(1.07)');
+    if (!isFoliage(item.f)) filters.push('saturate(1.55)', 'contrast(1.2)');
 
     ctx.save();
     ctx.filter = filters.length ? filters.join(' ') : 'none';
@@ -556,6 +556,33 @@ function drawStemEnds(ctx: CanvasRenderingContext2D, items: Item[]) {
 /* ------------------------------------------------------------------- paint */
 
 /**
+ * The open air above the paper's lip, as a closed shape: the stage top, down the
+ * sides, and along the lip's own curve. `drop` pushes the lip down, which is how
+ * the front row gets room to spill over the paper instead of being cut off by it.
+ */
+function lipSky(drop: number): Path2D {
+    const p = new Path2D();
+    p.moveTo(0, 0);
+    p.lineTo(STAGE.w, 0);
+    p.lineTo(STAGE.w, 296 + drop);
+    p.quadraticCurveTo(300, 236 + drop, 226, 224 + drop);
+    p.bezierCurveTo(216, 196 + drop, 202, 188 + drop, 188, 194 + drop);
+    p.bezierCurveTo(179, 187 + drop, 168, 196 + drop, 157, 190 + drop);
+    p.bezierCurveTo(147, 185 + drop, 137, 196 + drop, 127, 189 + drop);
+    p.bezierCurveTo(117, 184 + drop, 105, 196 + drop, 94, 224 + drop);
+    p.quadraticCurveTo(20, 236 + drop, 0, 296 + drop);
+    p.closePath();
+    return p;
+}
+
+/** Air above the lip plus the paper itself, so nothing can show past the sheet. */
+function roomFor(drop: number): Path2D {
+    const room = lipSky(drop);
+    room.addPath(new Path2D(WRAP_PAPER), new DOMMatrix().translate(160, 348).scale(0.78, 0.78).translate(-160, -348));
+    return room;
+}
+
+/**
  * Paint the bouquet. Returns true when every cut-out it needed was already
  * decoded, so the caller can hold the frame back rather than show bare stems.
  */
@@ -590,11 +617,16 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
     const front = items.slice(backCount).slice().sort((a, b) => a.y - b.y);
 
     // greenery stacked before the first bloom is rooted under the paper: it goes
-    // down first, behind the stems and behind the sheet
+    // down first, behind the stems and behind the sheet. Clipped to the open air
+    // above the lip as well, so no frond tail can trail into the space beside the
+    // sheet where the paper will not cover it.
+    ctx.save();
+    ctx.clip(roomFor(0));
     for (const item of back) {
         const depth = Math.min(1, Math.max(0.74, 0.99 - (item.y - 230) / 300));
         drawItem(ctx, item, depth, k);
     }
+    ctx.restore();
 
     const grain = image(paperGrainSrc, onReady);
     const wrapped = vesselById(comp.vessel).kind !== 'vase';
@@ -611,21 +643,18 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
 
     // nothing may hang outside the bunch: every layer is clipped to the open air
     // above the paper's lip, plus the paper itself, so a leaf can never show below
-    // the ribbon or past the edge of the sheet
+    // the ribbon or past the edge of the sheet. The lip is a curve, so the boundary
+    // is a curve too.
+    // the front row is drawn after the sheet, with the lip pushed down for it, so
+    // those heads spill forward over the paper the way the front of a real bunch does
+    const spill = front.filter((item) => !isFoliage(item.f) && item.y >= 150);
+    const behind = front.filter((item) => !spill.includes(item));
+
     ctx.save();
-    if (wrapped) {
-        const room = new Path2D();
-        room.rect(0, 0, STAGE.w, 246);
-        const sheet = new Path2D(WRAP_PAPER);
-        room.addPath(sheet, new DOMMatrix().translate(160, 348).scale(0.78, 0.78).translate(-160, -348));
-        ctx.clip(room);
-    }
-
+    if (wrapped) ctx.clip(roomFor(0));
     drawStemEnds(ctx, items);
-
     if (!wrapped) drawVase(ctx, comp.vessel);
-
-    for (const item of front) {
+    for (const item of behind) {
         const depth = isFoliage(item.f) ? Math.min(1, Math.max(0.76, 0.99 - (item.y - 230) / 260)) : 1;
         drawItem(ctx, item, depth, k);
     }
@@ -639,6 +668,11 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
         drawWrapFront(ctx, comp.vessel, grain);
         ctx.restore();
     }
+
+    ctx.save();
+    if (wrapped) ctx.clip(lipSky(40));
+    for (const item of spill) drawItem(ctx, item, 1, k);
+    ctx.restore();
 
     drawRibbon(ctx, comp.ribbon);
     return complete && Boolean(image(paperGrainSrc));
