@@ -127,18 +127,21 @@ export function nextSpot(items: Item[]): { x: number; y: number; r: number; s: n
     };
 }
 
-/** A bouquet that shows the product on first load: mixed, twelve blooms, filling the paper. */
+/** A bouquet that shows the product on first load: mixed blooms, greenery grown out of the bunch. */
 export const SHOWCASE: Composition = {
     vessel: 'kraft',
     ribbon: 'ruby',
     items: [
-        // greenery first: it peeks out from behind the bunch, never across it
-        { f: 'eucalyptus', colour: 'green', x: 62, y: 152, r: -20, s: 1.1 },
-        { f: 'eucalyptus', colour: 'green', x: 258, y: 146, r: 18, s: 1.05 },
-        { f: 'ruscus', colour: 'green', x: 76, y: 192, r: -10, s: 0.9 },
-        { f: 'ruscus', colour: 'green', x: 244, y: 190, r: 9, s: 0.9 },
-        { f: 'gypsophila', colour: 'green', x: 140, y: 206, r: -6, s: 0.82 },
-        { f: 'gypsophila', colour: 'green', x: 182, y: 204, r: 5, s: 0.8 },
+        // greenery: each sprig is rooted at the tie but sits with its base tucked inside
+        // the bunch, so the frond comes up between the flowers and its tip sweeps past the
+        // edge. Uneven lengths and angles, the left side fuller, nothing mirrored.
+        { f: 'eucalyptus', colour: 'green', x: 126, y: 244, r: -46, s: 1.75 },
+        { f: 'ruscus', colour: 'green', x: 116, y: 250, r: -64, s: 1.55 },
+        { f: 'gypsophila', colour: 'green', x: 132, y: 236, r: -26, s: 1.15 },
+        { f: 'fern', colour: 'green', x: 150, y: 240, r: -14, s: 1.35 },
+        { f: 'eucalyptus', colour: 'green', x: 198, y: 240, r: 40, s: 1.5 },
+        { f: 'ruscus', colour: 'green', x: 208, y: 246, r: 62, s: 1.35 },
+        { f: 'gypsophila', colour: 'green', x: 190, y: 234, r: 22, s: 1.0 },
         // the bunch: back row small, front row large and hanging over the paper lip
         { f: 'rose', colour: 'ivory', x: 118, y: 98, r: -8, s: 0.98 },
         { f: 'hydrangea', colour: 'white', x: 160, y: 92, r: 4, s: 0.94 },
@@ -152,5 +155,8 @@ export const SHOWCASE: Composition = {
         { f: 'tulip', colour: 'red', x: 196, y: 184, r: 10, s: 1.1 },
         { f: 'ranunculus', colour: 'ivory', x: 130, y: 214, r: -6, s: 1.05 },
         { f: 'carnation', colour: 'red', x: 180, y: 214, r: 7, s: 1.02 },
+        // front layer: two tips that push through the flowers, so the greenery is inside the bunch
+        { f: 'gypsophila', colour: 'green', x: 140, y: 206, r: -16, s: 0.85 },
+        { f: 'fern', colour: 'green', x: 172, y: 200, r: 14, s: 0.9 },
     ],
 };

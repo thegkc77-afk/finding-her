@@ -113,19 +113,32 @@ function Ribbon({ id }: { id: string }) {
 }
 
 function Stem({ item, index }: { item: Item; index: number }) {
+    const leaf = isFoliage(item.f);
     const spread = (item.x - STAGE.bindX) * 0.5;
     const midX = STAGE.bindX + spread * 0.55;
     const midY = (STAGE.bindY + item.y) / 2;
     return (
-        <path
-            key={`s${index}`}
-            d={`M${STAGE.bindX},${STAGE.bindY + 6} Q${midX},${midY} ${item.x},${item.y}`}
-            stroke="url(#stem-grad)"
-            strokeWidth={isFoliage(item.f) ? 1.9 : 2.4}
-            fill="none"
-            strokeLinecap="round"
-            opacity={0.92}
-        />
+        <g key={`s${index}`}>
+            <path
+                d={`M${STAGE.bindX},${STAGE.bindY + 6} Q${midX},${midY} ${item.x},${item.y}`}
+                stroke={leaf ? '#4a6b38' : 'url(#stem-grad)'}
+                strokeWidth={leaf ? 1.7 : 2.4}
+                fill="none"
+                strokeLinecap="round"
+                opacity={leaf ? 0.8 : 0.92}
+            />
+            {/* a leaf stem catches the light on its upper side */}
+            {leaf ? (
+                <path
+                    d={`M${STAGE.bindX},${STAGE.bindY + 6} Q${midX},${midY} ${item.x},${item.y}`}
+                    stroke="#86a465"
+                    strokeWidth={0.7}
+                    fill="none"
+                    strokeLinecap="round"
+                    opacity={0.35}
+                />
+            ) : null}
+        </g>
     );
 }
 
@@ -174,6 +187,11 @@ export function Bouquet({
     };
 
     const items = comp.items;
+    // greenery stacked before the first bloom is the back layer: it is rooted under the
+    // paper and drawn behind it, so only the fronds that clear the mouth show. Greenery
+    // stacked after a bloom is a tip that pushes through the flowers, drawn in place.
+    const firstBloom = items.findIndex((it) => !isFoliage(it.f));
+    const backCount = firstBloom === -1 ? 0 : firstBloom;
     const blooms = items.map((it, i) => ({ it, i })).filter(({ it }) => !isFoliage(it.f));
     const withLine = (it: Item) => Boolean((it.line ?? '').trim());
 
@@ -220,11 +238,28 @@ export function Bouquet({
                 {shadow('bow-shadow', 4, 4, 0.24)}
             </defs>
 
+            {/* the back layer of greenery sits behind the paper, rooted at the tie */}
+            <g className="bq-back-leaves">
+                {items.slice(0, backCount).map((item, i) => {
+                    const depth = Math.min(1, Math.max(0.74, 0.99 - (item.y - 230) / 300));
+                    return (
+                        <g
+                            key={`b${i}`}
+                            transform={`translate(${item.x} ${item.y}) rotate(${item.r}) scale(${item.s})`}
+                            filter="url(#spray-shadow)"
+                            opacity={depth}
+                        >
+                            <Spray type={item.f} colour={item.colour} rad={foliageById(item.f).rad} />
+                        </g>
+                    );
+                })}
+            </g>
+
             {/* stems first: they run from the tie up into the bunch */}
             <g className="bq-stems">
-                {items.map((item, i) =>
-                    isFoliage(item.f) ? null : <Stem key={i} item={item} index={i} />,
-                )}
+                {items.map((item, i) => (
+                    <Stem key={i} item={item} index={i} />
+                ))}
             </g>
 
             {/* the vessel sits behind the bunch so the paper mouth wraps it */}
@@ -232,15 +267,17 @@ export function Bouquet({
 
             {/* items in stack order: later items sit in front */}
             <g className="bq-items">
-                {items.map((item, i) => {
+                {items.slice(backCount).map((item, j) => {
+                    const i = j + backCount;
                     const dim = selected !== null && selected !== i;
                     if (isFoliage(item.f)) {
+                        const depth = Math.min(1, Math.max(0.76, 0.99 - (item.y - 230) / 260));
                         return (
                             <g
                                 key={i}
                                 transform={`translate(${item.x} ${item.y}) rotate(${item.r}) scale(${item.s})`}
                                 filter="url(#spray-shadow)"
-                                opacity={dim ? 0.92 : 1}
+                                opacity={dim ? depth * 0.92 : depth}
                                 onPointerDown={startDrag(i)}
                                 style={{ cursor: interactive ? 'grab' : 'default' }}
                             >
