@@ -1654,7 +1654,7 @@ body {
     display: grid;
     place-items: center;
 }
-.fh-gift-song[aria-pressed='false'] { color: rgba(125, 31, 61, 0.45); }
+.fh-gift-song[aria-pressed='false'] { color: rgba(125, 31, 61, 0.32); }
 .fh-song-off {
     margin-left: auto;
     font-size: 11px;

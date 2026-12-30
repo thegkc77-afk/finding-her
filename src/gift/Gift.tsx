@@ -195,7 +195,7 @@ export function Gift({
                         title={music ? 'Song on' : 'Song off'}
                         onClick={() => setMusic((on) => !on)}
                     >
-                        {music ? '♪' : '♪̸'}
+                        ♫
                     </button>
                 ) : null}
                 <button
