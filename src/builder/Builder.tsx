@@ -18,6 +18,7 @@ import { GREEN_SETS, arrange, greenSetOf, surprise } from '../bouquet/arrange';
 import { LIMITS, giftUrl, type Bouquet as BouquetData, type Stem } from '../lib/payload';
 import { preparePhoto } from '../lib/photo';
 import { shorten } from '../lib/short';
+import { SONG_LIMITS, cleanSong, clock, parseClock, parseSongId, songEmbed, songThumb, songTitle, type Song } from '../lib/song';
 import { Gift } from '../gift/Gift';
 import { bloomLayer, SPRAY_PHOTOS } from '../bouquet/photos';
 
@@ -111,10 +112,18 @@ export function Builder() {
         },
         [],
     );
+    const [song, setSong] = React.useState<Song | null>(null);
+    const [songLink, setSongLink] = React.useState('');
+    const [songName, setSongName] = React.useState('');
+    const [songBusy, setSongBusy] = React.useState(false);
+    const [songErr, setSongErr] = React.useState('');
+    const [sliceStart, setSliceStart] = React.useState('0:00');
+    const [sliceEnd, setSliceEnd] = React.useState('0:30');
+    const [audition, setAudition] = React.useState(0);
     const [tone, setTone] = React.useState<Tone>('en');
     const shareRef = React.useRef<HTMLElement | null>(null);
 
-    const bouquet: BouquetData = { v: 1, to, from, msg, vessel: paper, ribbon, stems, cap, photo, occ };
+    const bouquet: BouquetData = { v: 1, to, from, msg, vessel: paper, ribbon, stems, cap, photo, occ, song: song ?? undefined };
 
     const blooms = stems.filter((stem) => !isFoliage(stem.f));
     const greens = stems.filter((stem) => isFoliage(stem.f));
@@ -207,6 +216,61 @@ export function Builder() {
         } finally {
             setPhotoBusy(false);
         }
+    };
+
+    const takeSongLink = async (text: string) => {
+        setSongLink(text);
+        setSongErr('');
+        setAudition(0);
+        const id = parseSongId(text);
+        if (!id) {
+            setSong(null);
+            setSongName('');
+            if (text.trim()) setSongErr('That is not a YouTube link. Copy the link from the video and paste it here.');
+            return;
+        }
+        const start = parseClock(sliceStart) ?? SONG_LIMITS.defaultStart;
+        const end = parseClock(sliceEnd) ?? SONG_LIMITS.defaultEnd;
+        setSong(cleanSong({ v: id, s: start, e: end }));
+        clearLink();
+        setSongBusy(true);
+        setSongName('');
+        const title = await songTitle(id);
+        setSongBusy(false);
+        setSongName(title);
+    };
+
+    const takeSlice = (which: 's' | 'e', text: string) => {
+        if (which === 's') setSliceStart(text);
+        else setSliceEnd(text);
+        if (!song) return;
+        const start = which === 's' ? parseClock(text) : parseClock(sliceStart);
+        const end = which === 'e' ? parseClock(text) : parseClock(sliceEnd);
+        if (start === null || end === null) return;
+        setSong(cleanSong({ v: song.v, s: start, e: end }));
+        setAudition(0);
+        clearLink();
+    };
+
+    const nudgeSlice = (which: 's' | 'e', by: number) => {
+        if (!song) return;
+        const next = which === 's' ? Math.max(0, song.s + by) : Math.max(0, song.e + by);
+        if (which === 's') setSliceStart(clock(next));
+        else setSliceEnd(clock(next));
+        setSong(cleanSong({ v: song.v, s: which === 's' ? next : song.s, e: which === 'e' ? next : song.e }));
+        setAudition(0);
+        clearLink();
+    };
+
+    const dropSong = () => {
+        setSong(null);
+        setSongLink('');
+        setSongName('');
+        setSongErr('');
+        setAudition(0);
+        setSliceStart('0:00');
+        setSliceEnd('0:30');
+        clearLink();
     };
 
     const makeLink = async () => {
@@ -540,6 +604,107 @@ export function Builder() {
                                 }}
                             />
                         </label>
+
+                        <div className="bq-song">
+                            <label className="bq-field">
+                                <span className="bq-label">
+                                    A song <em>optional</em>
+                                </span>
+                                <input
+                                    className="bq-input"
+                                    value={songLink}
+                                    placeholder="Paste a YouTube link"
+                                    onChange={(event) => void takeSongLink(event.target.value)}
+                                    spellCheck={false}
+                                    autoCapitalize="off"
+                                    autoCorrect="off"
+                                />
+                            </label>
+                            {songErr ? <p className="bq-fine bq-warn">{songErr}</p> : null}
+
+                            {song ? (
+                                <div className="bq-song-body">
+                                    <img className="bq-song-thumb" src={songThumb(song.v)} alt="" loading="lazy" />
+                                    <div className="bq-song-meta">
+                                        <p className="bq-song-name">{songBusy ? 'Looking up the song…' : songName || 'Song ready'}</p>
+                                        <div className="bq-trim">
+                                            <label className="bq-trim-field">
+                                                <span>Starts</span>
+                                                <input
+                                                    className="bq-input"
+                                                    value={sliceStart}
+                                                    inputMode="numeric"
+                                                    onChange={(event) => takeSlice('s', event.target.value)}
+                                                    aria-label="Where the song starts"
+                                                />
+                                                <span className="bq-trim-step">
+                                                    <button type="button" onClick={() => nudgeSlice('s', -5)} aria-label="Five seconds earlier">
+                                                        −
+                                                    </button>
+                                                    <button type="button" onClick={() => nudgeSlice('s', 5)} aria-label="Five seconds later">
+                                                        +
+                                                    </button>
+                                                </span>
+                                            </label>
+                                            <label className="bq-trim-field">
+                                                <span>Ends</span>
+                                                <input
+                                                    className="bq-input"
+                                                    value={sliceEnd}
+                                                    inputMode="numeric"
+                                                    onChange={(event) => takeSlice('e', event.target.value)}
+                                                    aria-label="Where the song stops"
+                                                />
+                                                <span className="bq-trim-step">
+                                                    <button type="button" onClick={() => nudgeSlice('e', -5)} aria-label="Five seconds earlier">
+                                                        −
+                                                    </button>
+                                                    <button type="button" onClick={() => nudgeSlice('e', 5)} aria-label="Five seconds later">
+                                                        +
+                                                    </button>
+                                                </span>
+                                            </label>
+                                            <span className="bq-trim-len">{clock(song.e - song.s)} of the song</span>
+                                        </div>
+
+                                        <div className="bq-song-actions">
+                                            <button
+                                                type="button"
+                                                className={`bq-text-btn${audition ? ' is-on' : ''}`}
+                                                onClick={() => setAudition((n) => n + 1)}
+                                            >
+                                                {audition ? 'Play it again' : 'Play this bit'}
+                                            </button>
+                                            <button type="button" className="bq-text-btn" onClick={dropSong}>
+                                                Remove
+                                            </button>
+                                        </div>
+
+                                        {audition ? (
+                                            <div className="bq-song-player">
+                                                <iframe
+                                                    key={audition}
+                                                    src={songEmbed(song, true)}
+                                                    title="The bit of the song you have chosen"
+                                                    allow="autoplay; encrypted-media; picture-in-picture"
+                                                    allowFullScreen={false}
+                                                />
+                                            </div>
+                                        ) : null}
+
+                                        <p className="bq-fine">
+                                            She hears exactly this bit, {clock(song.s)} to {clock(song.e)}, when she opens the bouquet. It
+                                            plays from YouTube, so the song itself is never copied.
+                                        </p>
+                                    </div>
+                                </div>
+                            ) : (
+                                <p className="bq-fine">
+                                    Optional. Paste a link and pick the part she hears — {SONG_LIMITS.minLength} seconds to{' '}
+                                    {SONG_LIMITS.maxLength}, not the whole track.
+                                </p>
+                            )}
+                        </div>
 
                         <div className="bq-photo-row">
                             <label className="bq-photo-add">

@@ -2,6 +2,7 @@ import React from 'react';
 import { Bouquet } from '../bouquet/Bouquet';
 import { isFoliage } from '../bouquet/palette';
 import { compositionOf, type Bouquet as BouquetData } from '../lib/payload';
+import { songEmbed } from '../lib/song';
 import { Wordmark } from '../brand/Wordmark';
 import { Link } from '../lib/router';
 
@@ -26,6 +27,8 @@ const COPY = {
         again: 'Open it again',
         from: 'from',
         found: 'found',
+        song: 'song',
+        songOff: 'The song will not play here.',
     },
     hi: {
         waiting: 'Ek bouquet tumhara intezaar kar raha hai',
@@ -38,6 +41,8 @@ const COPY = {
         again: 'Dobara kholo',
         from: 'from',
         found: 'mile',
+        song: 'gaana',
+        songOff: 'Gaana yahan nahi chalega.',
     },
 };
 
@@ -56,6 +61,12 @@ export function Gift({
     const [lang, setLang] = React.useState<'en' | 'hi'>('en');
     const [photoOk, setPhotoOk] = React.useState(true);
     const [found, setFound] = React.useState<number[]>([]);
+    // The song is never loaded while the envelope is closed: the player is only
+    // created by the tap that opens the bouquet, and it comes from the no-cookie
+    // domain, so Google sees nothing of this page until she chooses to open it.
+    const song = bouquet.song;
+    const [music, setMusic] = React.useState(true);
+    const [songOff, setSongOff] = React.useState(false);
     const [open, setOpen] = React.useState<number | null>(null);
     // Sound is made in the page, not loaded: a soft open, a small chime per bloom.
     // Default on, remembered per device, and never a note before she taps something.
@@ -116,6 +127,17 @@ export function Gift({
         });
     };
 
+    React.useEffect(() => {
+        if (!song) return;
+        const onMessage = (event: MessageEvent) => {
+            if (event.origin !== 'https://www.youtube-nocookie.com') return;
+            const data = typeof event.data === 'string' ? event.data : '';
+            if (data.includes('onError') || data.includes('"errorCode"')) setSongOff(true);
+        };
+        window.addEventListener('message', onMessage);
+        return () => window.removeEventListener('message', onMessage);
+    }, [song]);
+
     const copy = COPY[lang];
 
     // The sender's own words, one per bloom, in the places they tapped. A bouquet
@@ -164,6 +186,18 @@ export function Gift({
                     ×
                 </Link>
                 <span className="fh-gift-topline">{phase === 'sealed' ? '' : forLine}</span>
+                {song && phase !== 'sealed' ? (
+                    <button
+                        type="button"
+                        className="fh-gift-song"
+                        aria-pressed={music}
+                        aria-label={music ? 'Song on' : 'Song off'}
+                        title={music ? 'Song on' : 'Song off'}
+                        onClick={() => setMusic((on) => !on)}
+                    >
+                        {music ? '♪' : '♪̸'}
+                    </button>
+                ) : null}
                 <button
                     type="button"
                     className="fh-gift-sound"
@@ -261,8 +295,19 @@ export function Gift({
                 </div>
             ) : null}
 
+            {song && music && phase !== 'sealed' ? (
+                <div className="fh-song" aria-hidden="true">
+                    <iframe
+                        src={songEmbed(song, true)}
+                        title="The song that came with this bouquet"
+                        allow="autoplay; encrypted-media"
+                        tabIndex={-1}
+                    />
+                </div>
+            ) : null}
             <footer className="fh-gift-foot">
                 <Wordmark tone="cream" />
+                {song && songOff ? <span className="fh-song-off">{copy.songOff}</span> : null}
                 {allFound && phase === 'bouquet' ? <span className="fh-gift-allfound">You found them all</span> : null}
             </footer>
         </div>

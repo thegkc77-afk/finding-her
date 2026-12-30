@@ -6,6 +6,7 @@
 //              format, v1 the first drawn bouquet.
 
 import { COLOURS, RIBBONS, VESSELS, isFoliage } from '../bouquet/palette';
+import { cleanSong, type Song } from './song';
 
 export type Stem = {
     /** flower or foliage id */
@@ -39,6 +40,8 @@ export type Bouquet = {
     occ?: string;
     /** legacy: photographed arrangement id from v2 links */
     arr?: string;
+    /** a song on the bouquet: the video, and the slice that plays */
+    song?: Song;
 };
 
 export const EMPTY: Bouquet = {
@@ -227,7 +230,7 @@ function bytesToPhoto(code: number, bytes: Uint8Array): string {
 
 /* ---------- encode ---------- */
 
-const FLAGS = { photo: 1, cap: 2, occ: 4 };
+const FLAGS = { photo: 1, cap: 2, occ: 4, song: 8 };
 
 function encodeV3(b: Bouquet): string {
     const w = new Writer();
@@ -236,7 +239,13 @@ function encodeV3(b: Bouquet): string {
     const photo = b.photo ? photoToBytes(b.photo) : null;
     const cap = clampText(b.cap, LIMITS.caption);
     const occ = clampText(b.occ ?? '', 16);
-    w.u8((photo ? FLAGS.photo : 0) | (cap ? FLAGS.cap : 0) | (occ ? FLAGS.occ : 0));
+    const song = cleanSong(b.song);
+    w.u8(
+        (photo ? FLAGS.photo : 0) |
+            (cap ? FLAGS.cap : 0) |
+            (occ ? FLAGS.occ : 0) |
+            (song ? FLAGS.song : 0),
+    );
 
     w.str(clampText(b.to, LIMITS.name));
     w.str(clampText(b.from, LIMITS.name));
@@ -273,6 +282,12 @@ function encodeV3(b: Bouquet): string {
         w.raw(photo.bytes);
     }
     if (occ) w.str(occ);
+    if (song) {
+        // 11 characters and two numbers: a song costs the link about 15 characters
+        w.str(song.v);
+        w.varint(song.s);
+        w.varint(song.e);
+    }
 
     return toB64(w.done());
 }
@@ -318,8 +333,15 @@ function decodeV3(bytes: Uint8Array): Bouquet | null {
         if (raw.length > 0 && raw.length < 60000) photo = bytesToPhoto(code, raw);
     }
     const occ = flags & FLAGS.occ ? r.str(16) : '';
+    let song: Song | undefined;
+    if (flags & FLAGS.song) {
+        const v = r.str(11);
+        const s = r.varint();
+        const e = r.varint();
+        song = cleanSong({ v, s, e }) ?? undefined;
+    }
 
-    return { v: 1, to, from, msg, vessel, ribbon, stems, cap, photo, occ };
+    return { v: 1, to, from, msg, vessel, ribbon, stems, cap, photo, occ, song };
 }
 
 /** v2: a photographed arrangement plus a line per bloom. Mapped onto the new model. */
