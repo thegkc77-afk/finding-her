@@ -7,24 +7,24 @@
 // The stage is 320 x 420 units. Blooms live between y 30 and y 250, the vessel
 // takes over below that.
 
-export const STAGE = { w: 320, h: 420, bindX: 160, bindY: 268 };
+export const STAGE = { w: 320, h: 420, bindX: 160, bindY: 306 };
 
 export type Colour = { id: string; name: string; a: string; b: string; c: string };
 
 /** One palette for every flower: base, light and deep. Gradients are built from these. */
 export const COLOURS: Colour[] = [
-    { id: 'red', name: 'Red', a: '#b32b40', b: '#ec7a86', c: '#6f1223' },
-    { id: 'blush', name: 'Blush', a: '#e79aae', b: '#fbd2dc', c: '#bd6480' },
-    { id: 'ivory', name: 'Ivory', a: '#f6eedd', b: '#fffdf7', c: '#d3c0a4' },
-    { id: 'coral', name: 'Coral', a: '#e0654a', b: '#f6a184', c: '#a13722' },
-    { id: 'yellow', name: 'Yellow', a: '#e6a92e', b: '#fbd377', c: '#9d6b0f' },
-    { id: 'orange', name: 'Orange', a: '#dd7a26', b: '#f4ab5e', c: '#9c4a0e' },
-    { id: 'pink', name: 'Pink', a: '#d9628a', b: '#f6a0bb', c: '#9f3a5d' },
-    { id: 'plum', name: 'Plum', a: '#8e3f66', b: '#bd7195', c: '#5b213a' },
-    { id: 'lavender', name: 'Lavender', a: '#8d7cba', b: '#b8abdd', c: '#5d4f8c' },
-    { id: 'blue', name: 'Blue', a: '#5d7fc4', b: '#96b0e4', c: '#3c558b' },
-    { id: 'white', name: 'White', a: '#faf7ef', b: '#ffffff', c: '#d9d1c0' },
-    { id: 'green', name: 'Green', a: '#7f9c6a', b: '#a8c092', c: '#56743f' },
+    { id: 'red', name: 'Red', a: '#a81f38', b: '#e05a6b', c: '#5d0a18' },
+    { id: 'blush', name: 'Blush', a: '#d97a94', b: '#f6b9c9', c: '#a84a66' },
+    { id: 'ivory', name: 'Ivory', a: '#e9dcc3', b: '#f8f0e0', c: '#bda57e' },
+    { id: 'coral', name: 'Coral', a: '#d1502f', b: '#f28a63', c: '#8d2a12' },
+    { id: 'yellow', name: 'Yellow', a: '#dda01f', b: '#f7c94f', c: '#8a5c08' },
+    { id: 'orange', name: 'Orange', a: '#d06a15', b: '#f09a3f', c: '#8a3c05' },
+    { id: 'pink', name: 'Pink', a: '#c94a76', b: '#f08aac', c: '#8f2b52' },
+    { id: 'plum', name: 'Plum', a: '#7d3255', b: '#b0628a', c: '#4c172e' },
+    { id: 'lavender', name: 'Lavender', a: '#7a68ab', b: '#a89bd0', c: '#4e4079' },
+    { id: 'blue', name: 'Blue', a: '#4c6cb2', b: '#849fd8', c: '#2f4676' },
+    { id: 'white', name: 'White', a: '#efe9da', b: '#faf6ec', c: '#c6bba3' },
+    { id: 'green', name: 'Green', a: '#6b8a55', b: '#98b47f', c: '#43602f' },
 ];
 
 export const colourById = (id: string): Colour => COLOURS.find((c) => c.id === id) ?? COLOURS[0];
@@ -80,11 +80,11 @@ export type RibbonSpec = { id: string; name: string; a: string; b: string; c: st
 
 export const RIBBONS: RibbonSpec[] = [
     { id: 'ruby', name: 'Ruby', a: '#a83244', b: '#cf5c6c', c: '#6f1626' },
-    { id: 'ivory', name: 'Ivory', a: '#e8dbc2', b: '#fbf3e2', c: '#c2ae8c' },
+    { id: 'ivory', name: 'Ivory', a: '#e9dcc3', b: '#f8f0e0', c: '#bda57e' },
     { id: 'gold', name: 'Gold', a: '#bd9a45', b: '#e6c675', c: '#8a6d24' },
     { id: 'sage', name: 'Sage', a: '#82997d', b: '#a9bf9f', c: '#5b7057' },
     { id: 'navy', name: 'Navy', a: '#2f3e5c', b: '#4f638a', c: '#1b2538' },
-    { id: 'plum', name: 'Plum', a: '#5d3d55', b: '#8a5f7e', c: '#3b2336' },
+    { id: 'plum', name: 'Plum', a: '#7d3255', b: '#b0628a', c: '#4c172e' },
 ];
 
 export const ribbonById = (id: string): RibbonSpec => RIBBONS.find((r) => r.id === id) ?? RIBBONS[0];
@@ -120,10 +120,10 @@ export function nextSpot(items: Item[]): { x: number; y: number; r: number; s: n
     const radius = 22 + ring * 26;
     const angle = -Math.PI / 2 + (index * Math.PI) / 2 + ring * 0.55;
     return {
-        x: Math.round(STAGE.bindX + Math.cos(angle) * radius * 1.25),
-        y: Math.round(190 + Math.sin(angle) * radius * 0.9 - ring * 6),
+        x: Math.round(STAGE.bindX + Math.cos(angle) * radius * 1.3),
+        y: Math.round(156 + Math.sin(angle) * radius * 0.95),
         r: Math.round(-12 + ((blooms * 37) % 25)),
-        s: 1,
+        s: 1.12,
     };
 }
 
@@ -132,17 +132,24 @@ export const SHOWCASE: Composition = {
     vessel: 'kraft',
     ribbon: 'ruby',
     items: [
-        { f: 'eucalyptus', colour: 'green', x: 96, y: 176, r: -34, s: 1.05 },
-        { f: 'eucalyptus', colour: 'green', x: 226, y: 172, r: 34, s: 1.05 },
-        { f: 'ruscus', colour: 'green', x: 128, y: 214, r: -16, s: 1 },
-        { f: 'ruscus', colour: 'green', x: 196, y: 210, r: 16, s: 1 },
-        { f: 'gypsophila', colour: 'white', x: 172, y: 108, r: 0, s: 1 },
-        { f: 'rose', colour: 'red', x: 112, y: 148, r: -14, s: 1.05 },
-        { f: 'peony', colour: 'blush', x: 208, y: 146, r: 12, s: 1 },
-        { f: 'rose', colour: 'ivory', x: 160, y: 176, r: 6, s: 0.95 },
-        { f: 'ranunculus', colour: 'coral', x: 122, y: 104, r: -8, s: 0.95 },
-        { f: 'hydrangea', colour: 'lavender', x: 204, y: 100, r: 10, s: 0.92 },
-        { f: 'tulip', colour: 'red', x: 160, y: 66, r: 2, s: 1 },
-        { f: 'carnation', colour: 'ivory', x: 88, y: 116, r: -20, s: 0.9 },
+        // greenery first: it sits behind the blooms
+        { f: 'eucalyptus', colour: 'green', x: 84, y: 158, r: -52, s: 1.2 },
+        { f: 'eucalyptus', colour: 'green', x: 236, y: 150, r: 48, s: 1.15 },
+        { f: 'ruscus', colour: 'green', x: 112, y: 200, r: -30, s: 1.1 },
+        { f: 'ruscus', colour: 'green', x: 210, y: 198, r: 28, s: 1.1 },
+        { f: 'palm', colour: 'green', x: 244, y: 196, r: 40, s: 1 },
+        // the bunch, worked out from the outside in, in three sizes
+        { f: 'rose', colour: 'red', x: 100, y: 172, r: -18, s: 1.3 },
+        { f: 'peony', colour: 'blush', x: 214, y: 168, r: 16, s: 1.22 },
+        { f: 'carnation', colour: 'ivory', x: 78, y: 132, r: -26, s: 1.02 },
+        { f: 'hydrangea', colour: 'lavender', x: 236, y: 126, r: 22, s: 1.02 },
+        { f: 'rose', colour: 'red', x: 136, y: 214, r: -8, s: 1.16 },
+        { f: 'peony', colour: 'ivory', x: 196, y: 212, r: 10, s: 1.06 },
+        { f: 'ranunculus', colour: 'coral', x: 118, y: 112, r: -12, s: 0.98 },
+        { f: 'ranunculus', colour: 'blush', x: 202, y: 108, r: 14, s: 0.94 },
+        { f: 'rose', colour: 'blush', x: 158, y: 180, r: 4, s: 1.2 },
+        { f: 'tulip', colour: 'red', x: 158, y: 76, r: 4, s: 1.05 },
+        { f: 'rose', colour: 'ivory', x: 150, y: 128, r: -4, s: 0.94 },
+        { f: 'gypsophila', colour: 'white', x: 180, y: 84, r: 0, s: 0.9 },
     ],
 };

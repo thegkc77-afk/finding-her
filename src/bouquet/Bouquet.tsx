@@ -26,7 +26,7 @@ type Props = {
     onMove?: (index: number, x: number, y: number) => void;
 };
 
-const shadow = (id: string, dy = 7, blur = 7, opacity = 0.22) => (
+const shadow = (id: string, dy = 5, blur = 5, opacity = 0.15) => (
     <filter id={id} x="-40%" y="-40%" width="180%" height="180%">
         <feDropShadow dx="0" dy={dy} stdDeviation={blur} floodColor="#2a1208" floodOpacity={opacity} />
     </filter>
@@ -37,18 +37,19 @@ function Wrap({ id }: { id: string }) {
     return (
         <g className="bq-vessel">
             {/* the cone, lit from the left */}
-            <path d="M160,392 C118,340 74,286 58,236 Q160,272 262,236 C246,286 202,340 160,392 Z" fill={`url(#wrap-${v.id})`} />
-            {/* the back lip of the paper, giving the bunch a mouth */}
-            <path d="M58,236 Q160,272 262,236 Q160,252 58,236 Z" fill={v.c} opacity={0.35} />
-            {/* folds */}
-            <path d="M110,254 C124,296 144,346 160,390" stroke={v.edge} strokeWidth={1.6} opacity={0.22} fill="none" />
-            <path d="M210,254 C196,296 176,346 160,390" stroke={v.edge} strokeWidth={1.6} opacity={0.26} fill="none" />
-            <path d="M74,240 C92,290 124,346 152,388" stroke={v.edge} strokeWidth={1.1} opacity={0.12} fill="none" />
-            <path d="M246,240 C228,290 196,346 168,388" stroke={v.edge} strokeWidth={1.1} opacity={0.14} fill="none" />
-            {/* the lit face */}
-            <path d="M160,392 C118,340 74,286 58,236 Q108,254 132,258 C138,308 148,352 160,392 Z" fill="#ffffff" opacity={0.18} />
+            {/* a cone gathered to the tie, then a short flare of paper below it */}
+            <path d="M84,250 L136,332 L118,392 Q160,404 202,392 L184,332 L236,250 Q160,282 84,250 Z" fill={`url(#wrap-${v.id})`} />
+            {/* the paper's back lip, so the bunch has a mouth to come out of */}
+            <path d="M84,250 Q160,282 236,250 Q160,262 84,250 Z" fill={v.c} opacity={0.42} />
+            {/* folds gathering to the tie */}
+            <path d="M120,258 C132,296 138,318 142,330" stroke={v.edge} strokeWidth={1.4} opacity={0.22} fill="none" />
+            <path d="M200,258 C188,296 182,318 178,330" stroke={v.edge} strokeWidth={1.4} opacity={0.26} fill="none" />
+            <path d="M100,254 C112,290 124,314 132,330" stroke={v.edge} strokeWidth={1} opacity={0.12} fill="none" />
+            <path d="M220,254 C208,290 196,314 188,330" stroke={v.edge} strokeWidth={1} opacity={0.14} fill="none" />
+            {/* the lit face on the left of the cone */}
+            <path d="M84,250 L136,332 L118,392 Q138,398 148,392 L146,330 L112,254 Z" fill="#ffffff" opacity={0.14} />
             {/* a soft shadow where the bunch meets the paper */}
-            <ellipse cx={160} cy={244} rx={96} ry={14} fill={v.edge} opacity={0.22} />
+            <ellipse cx={160} cy={256} rx={70} ry={12} fill={v.edge} opacity={0.3} />
         </g>
     );
 }
@@ -58,15 +59,14 @@ function Vase({ id }: { id: string }) {
     return (
         <g className="bq-vessel">
             <path
-                d="M104,252 C96,282 88,320 96,352 C104,380 132,390 160,390 C188,390 216,380 224,352 C232,320 224,282 216,252 Z"
+                d="M112,250 C104,280 96,318 104,352 C110,380 134,392 160,392 C186,392 210,380 216,352 C224,318 216,280 208,250 Z"
                 fill={`url(#vase-${v.id})`}
             />
-            <ellipse cx={160} cy={252} rx={56} ry={11} fill={v.b} opacity={0.9} />
-            <ellipse cx={160} cy={252} rx={48} ry={8} fill={v.c} opacity={0.55} />
-            {/* highlight down the left of the glass */}
-            <path d="M112,268 C106,300 104,336 112,360 C118,376 126,382 132,384 C118,360 112,312 116,268 Z" fill="#ffffff" opacity={0.34} />
-            <path d="M212,270 C218,304 218,338 210,362" stroke="#ffffff" strokeOpacity={0.22} strokeWidth={5} fill="none" strokeLinecap="round" />
-            <ellipse cx={160} cy={386} rx={64} ry={9} fill={v.edge} opacity={0.25} />
+            <ellipse cx={160} cy={250} rx={48} ry={10} fill={v.b} opacity={0.92} />
+            <ellipse cx={160} cy={250} rx={41} ry={7} fill={v.c} opacity={0.6} />
+            <path d="M120,266 C114,298 112,332 120,356 C125,372 131,378 136,380 C124,356 118,310 122,266 Z" fill="#ffffff" opacity={0.32} />
+            <path d="M206,268 C212,300 212,334 204,358" stroke="#ffffff" strokeOpacity={0.2} strokeWidth={4.5} fill="none" strokeLinecap="round" />
+            <ellipse cx={160} cy={388} rx={58} ry={8} fill={v.edge} opacity={0.22} />
         </g>
     );
 }
@@ -75,14 +75,14 @@ function Ribbon({ id }: { id: string }) {
     const r = ribbonById(id);
     return (
         <g className="bq-ribbon" filter="url(#bow-shadow)">
-            <path d="M124,268 L196,268 L190,288 L130,288 Z" fill={r.a} />
-            <path d="M124,268 L196,268 L194,274 L126,274 Z" fill={r.b} opacity={0.55} />
-            <path d="M160,286 C150,300 144,312 140,324 L150,326 C154,312 157,300 165,290 Z" fill={r.a} />
-            <path d="M160,286 C170,299 178,310 182,320 L173,324 C168,312 164,300 156,290 Z" fill={r.b} />
-            <path d="M160,278 C143,268 130,272 129,280 C128,288 142,292 160,284 Z" fill={r.b} />
-            <path d="M160,278 C177,268 190,272 191,280 C192,288 178,292 160,284 Z" fill={r.b} />
-            <ellipse cx={160} cy={280} rx={7} ry={6} fill={r.a} />
-            <ellipse cx={158.6} cy={278} rx={2.6} ry={2.1} fill={r.b} opacity={0.6} />
+            <path d="M134,326 L186,326 L182,342 L138,342 Z" fill={r.a} />
+            <path d="M134,326 L186,326 L184,331 L136,331 Z" fill={r.b} opacity={0.55} />
+            <path d="M160,340 C151,354 146,364 143,374 L152,376 C155,364 158,354 165,344 Z" fill={r.a} />
+            <path d="M160,340 C169,353 176,363 179,372 L171,375 C167,364 163,354 156,344 Z" fill={r.b} />
+            <path d="M160,333 C144,323 132,327 131,335 C130,343 144,346 160,339 Z" fill={r.b} />
+            <path d="M160,333 C176,323 188,327 189,335 C190,343 176,346 160,339 Z" fill={r.b} />
+            <ellipse cx={160} cy={335} rx={7} ry={6} fill={r.a} />
+            <ellipse cx={158.6} cy={333} rx={2.6} ry={2.1} fill={r.b} opacity={0.6} />
         </g>
     );
 }
