@@ -87,7 +87,7 @@ function HeroStage() {
             <div className="fh-toast">
                 <span className="fh-toast-dot" />
                 <span>
-                    <b>Saniya</b> just opened your gift
+                    <b>Gautam</b> just opened your gift
                 </span>
             </div>
         </div>
@@ -100,7 +100,7 @@ function SeesMock() {
             <div className="fh-mock-env">
                 <span className="fh-mock-flap" />
                 <span className="fh-mock-seal" />
-                <span className="fh-mock-for">For Saniya</span>
+                <span className="fh-mock-for">For Gautam</span>
                 <span className="fh-mock-from">from Aarav</span>
                 <span className="fh-mock-tap">Tap to open</span>
             </div>
@@ -288,7 +288,7 @@ export function Landing() {
                 <div className="fh-wrap">
                     <div className="fh-section-head" data-reveal>
                         <p className="fh-eyebrow">Examples</p>
-                        <h2 className="fh-h2">Three bouquets, ready to open.</h2>
+                        <h2 className="fh-h2">Four bouquets, ready to open.</h2>
                         <p className="fh-section-sub">Real ones, made on this page. Open any of them and see how it arrives.</p>
                     </div>
                     <div className="fh-example-grid" data-reveal>

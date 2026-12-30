@@ -31,11 +31,11 @@ const bouquet = (parts: Partial<Bouquet>): Bouquet => ({
 export const SAMPLES: Sample[] = [
     {
         id: 'sorry',
-        for: 'Saniya',
+        for: 'Gautam',
         tag: 'The one you send after a fight',
         blurb: 'Cream roses and blush peonies, with a line that says the small true thing.',
         bouquet: bouquet({
-            to: 'Saniya',
+            to: 'Gautam',
             from: 'Aarav',
             vessel: 'ivory',
             ribbon: 'ruby',
@@ -55,11 +55,11 @@ export const SAMPLES: Sample[] = [
     },
     {
         id: 'monday',
-        for: 'Kiran',
+        for: 'Sunny',
         tag: 'The good morning one',
         blurb: 'Sunflowers and daisies in kraft paper. For a Monday that needs it.',
         bouquet: bouquet({
-            to: 'Kiran',
+            to: 'Sunny',
             from: 'Gautam',
             vessel: 'kraft',
             ribbon: 'gold',
@@ -78,11 +78,11 @@ export const SAMPLES: Sample[] = [
     },
     {
         id: 'justbecause',
-        for: 'Maurya',
+        for: 'Faraan',
         tag: "The Valentine's one",
         blurb: 'Pink peonies and lavender, and a line about nothing in particular.',
         bouquet: bouquet({
-            to: 'Maurya',
+            to: 'Faraan',
             from: 'Kabir',
             vessel: 'blush',
             ribbon: 'ivory',
@@ -101,11 +101,11 @@ export const SAMPLES: Sample[] = [
     },
     {
         id: 'newyear',
-        for: 'Saniya',
+        for: 'Sultan',
         tag: 'The New Year one',
         blurb: 'Ivory and gold, and a note about the year turning.',
         bouquet: bouquet({
-            to: 'Saniya',
+            to: 'Sultan',
             from: 'Aarav',
             vessel: 'ivory',
             ribbon: 'gold',
