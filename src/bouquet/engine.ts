@@ -117,29 +117,29 @@ function gradedLayer(img: HTMLImageElement, tint?: string): HTMLCanvasElement {
     // one light from the upper left, one shade into the lower right
     g.globalCompositeOperation = 'source-atop';
     const lit = g.createRadialGradient(w * 0.3, h * 0.24, 0, w * 0.3, h * 0.24, Math.max(w, h) * 0.85);
-    lit.addColorStop(0, 'rgba(255, 247, 228, 0.26)');
-    lit.addColorStop(0.55, 'rgba(255, 247, 228, 0.06)');
+    lit.addColorStop(0, 'rgba(255, 247, 228, 0.1)');
+    lit.addColorStop(0.55, 'rgba(255, 247, 228, 0.03)');
     lit.addColorStop(1, 'rgba(255, 247, 228, 0)');
     g.fillStyle = lit;
     g.fillRect(0, 0, w, h);
 
     const shade = g.createRadialGradient(w * 0.86, h * 0.92, 0, w * 0.86, h * 0.92, Math.max(w, h) * 0.95);
-    shade.addColorStop(0, 'rgba(34, 16, 8, 0.3)');
-    shade.addColorStop(0.5, 'rgba(34, 16, 8, 0.1)');
+    shade.addColorStop(0, 'rgba(34, 16, 8, 0.18)');
+    shade.addColorStop(0.5, 'rgba(34, 16, 8, 0.06)');
     shade.addColorStop(1, 'rgba(34, 16, 8, 0)');
     g.fillStyle = shade;
     g.fillRect(0, 0, w, h);
     // one grade across every photograph: a warm lift in the mid-tones and a touch
     // less saturation, so eight separate shots settle into a single picture
     g.globalCompositeOperation = 'source-atop';
-    g.globalAlpha = 0.1;
+    g.globalAlpha = 0.05;
     g.fillStyle = '#f6e3c8';
     g.fillRect(0, 0, w, h);
     g.globalAlpha = 1;
     // pull the loudest hues back toward the rest of the set, keeping the photograph's
     // own light: the colour pass needs its alpha put back afterwards
     g.globalCompositeOperation = 'saturation';
-    g.globalAlpha = 0.14;
+    g.globalAlpha = 0.06;
     g.fillStyle = '#808080';
     g.fillRect(0, 0, w, h);
     g.globalAlpha = 1;
@@ -153,7 +153,7 @@ function gradedLayer(img: HTMLImageElement, tint?: string): HTMLCanvasElement {
 
 /* ---------------------------------------------------------------- geometry */
 
-type Layer = { src: string; a: number; tint?: string };
+type Layer = { src: string; a: number; tint?: string; hx?: number; hy?: number; hw?: number };
 
 function layerFor(item: Item): Layer | null {
     if (isFoliage(item.f)) {
@@ -161,7 +161,16 @@ function layerFor(item: Item): Layer | null {
         return shot ? { src: shot.src, a: shot.a } : null;
     }
     const hit = bloomLayer(item.f, item.colour);
-    return hit ? { src: hit.shot.src, a: hit.shot.a, tint: hit.tinted ? flowerColour(item.colour) : undefined } : null;
+    return hit
+        ? {
+              src: hit.shot.src,
+              a: hit.shot.a,
+              hx: hit.shot.hx,
+              hy: hit.shot.hy,
+              hw: hit.shot.hw,
+              tint: hit.tinted ? flowerColour(item.colour) : undefined,
+          }
+        : null;
 }
 
 const COLOUR_HEX: Record<string, string> = Object.fromEntries(COLOURS.map((c) => [c.id, c.a]));
@@ -173,63 +182,11 @@ function flowerColour(id: string): string {
 /** The box a bloom head occupies on the stage, and where its stem meets it. */
 function headBox(item: Item, a: number) {
     const rad = flowerById(item.f).rad;
-    const long = rad * 2.2 * item.s;
+    const long = rad * 2.6 * item.s;
     const w = a >= 1 ? long : long * a;
     const h = a >= 1 ? long / a : long;
     return { w, h, cx: item.x, cy: item.y };
 }
-
-/** The point on the head where the stem disappears into the flower. */
-function bloomStemPoint(item: Item, a: number) {
-    const { h } = headBox(item, a);
-    return { x: item.x, y: item.y + h * 0.3 };
-}
-
-/** A spray hangs from its own cut base, which sits at 0.55 of its radius below the anchor. */
-function sprayBase(item: Item) {
-    const rad = foliageById(item.f).rad;
-    return { x: item.x, y: item.y + rad * 0.55 * item.s };
-}
-
-/* ------------------------------------------------------------------- stems */
-
-function stemPath(ctx: CanvasRenderingContext2D, from: { x: number; y: number }, to: { x: number; y: number }) {
-    // a stem leaves the knot almost upright and turns as it rises, so the bundle
-    // fans from one point instead of every stem leaning straight at its flower
-    const midX = from.x + (to.x - from.x) * 0.42;
-    const midY = from.y + (to.y - from.y) * 0.55;
-    ctx.beginPath();
-    ctx.moveTo(from.x, from.y);
-    ctx.quadraticCurveTo(midX, midY, to.x, to.y);
-}
-
-function drawStems(ctx: CanvasRenderingContext2D, items: Item[]) {
-    const n = Math.max(1, items.length);
-    items.forEach((item, i) => {
-        const leaf = isFoliage(item.f);
-        const layer = layerFor(item);
-        const tip = leaf ? sprayBase(item) : bloomStemPoint(item, layer?.a ?? 1);
-        // every stem starts inside the tie, spread by only a few units
-        const from = { x: STAGE.bindX + (i - (n - 1) / 2) * 1.15, y: STAGE.bindY + 5 };
-        const colour = leaf ? STEM_GREEN : STEM_WOOD;
-
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = colour.deep;
-        ctx.lineWidth = leaf ? 2.1 : 2.9;
-        stemPath(ctx, from, tip);
-        ctx.stroke();
-
-        ctx.strokeStyle = colour.lit;
-        ctx.globalAlpha = 0.5;
-        ctx.lineWidth = leaf ? 0.9 : 1.2;
-        stemPath(ctx, { x: from.x - 0.5, y: from.y }, { x: tip.x - 0.5, y: tip.y });
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-    });
-}
-
-const STEM_WOOD = { deep: '#3b5233', lit: '#7d9463' };
-const STEM_GREEN = { deep: '#334d2a', lit: '#728c55' };
 
 /* ------------------------------------------------------------------ vessel */
 
@@ -502,6 +459,23 @@ function drawRibbon(ctx: CanvasRenderingContext2D, id: string) {
 
 /* ------------------------------------------------------------------- items */
 
+/** Where every stem in a held bunch comes together. */
+const KNOT = { x: STAGE.bindX, y: 252 };
+
+/** How far a head leans so the stem the artist painted points back at the knot. */
+function bloomLean(item: Item) {
+    const a = -Math.atan2(KNOT.x - item.x, KNOT.y - item.y);
+    return Math.max(-0.36, Math.min(0.36, a));
+}
+
+/** The box a painted cut-out occupies once its head is drawn at the catalogue size. */
+function paintedBox(item: Item, layer: Layer) {
+    const { w } = headBox(item, layer.a);
+    const H = w / (layer.hw ?? 0.55);
+    const W = H * layer.a;
+    return { H, W, hx: (layer.hx ?? 0.5) * H, hy: (layer.hy ?? 0.18) * H };
+}
+
 function drawItem(ctx: CanvasRenderingContext2D, item: Item, depth: number, scale = 1) {
     const layer = layerFor(item);
     if (!layer) return;
@@ -509,24 +483,24 @@ function drawItem(ctx: CanvasRenderingContext2D, item: Item, depth: number, scal
     if (!img) return;
     const art = gradedLayer(img, layer.tint);
 
-    // depth of field: a photograph of a bunch has the back of it slightly out of
-    // focus. Putting that on the back rows is what stops every head reading as a
-    // separate sharp photograph laid on the same sheet.
-    // only the back row of a bunch is out of focus, and only a little. Anything on
-    // the front row has to be as sharp as the photograph it came from.
+    // the back of a bunch sits a little further away: a touch less light, and the
+    // smallest softening, kept off the front row entirely
     const back = Math.min(1, Math.max(0, (148 - item.y) / 56));
-    const blur = back * 0.85 * scale;
-    const light = 1 - 0.09 * back;
+    const blur = back * 0.5 * scale;
+    const light = 1 - 0.06 * back;
     const filters: string[] = [];
     if (blur > 0.25) filters.push(`blur(${blur.toFixed(2)}px)`);
     if (light < 0.995) filters.push(`brightness(${light.toFixed(3)})`);
+    // watercolour dries paler than the flower; a little more colour and contrast
+    // keeps the painted bunch as deep as the rest of the page
+    if (!isFoliage(item.f)) filters.push('saturate(1.2)', 'contrast(1.07)');
 
     ctx.save();
     ctx.filter = filters.length ? filters.join(' ') : 'none';
     ctx.translate(item.x, item.y);
-    ctx.rotate((item.r * Math.PI) / 180);
 
     if (isFoliage(item.f)) {
+        ctx.rotate((item.r * Math.PI) / 180);
         const rad = foliageById(item.f).rad;
         const long = rad * 2.9 * item.s;
         const w = layer.a >= 1 ? long : long * layer.a;
@@ -537,16 +511,46 @@ function drawItem(ctx: CanvasRenderingContext2D, item: Item, depth: number, scal
         ctx.shadowOffsetY = 3;
         ctx.drawImage(art, -w / 2, -h + rad * 0.55 * item.s, w, h);
     } else {
-        const { w, h } = headBox(item, layer.a);
+        const { H, W, hx, hy } = paintedBox(item, layer);
+        ctx.rotate(bloomLean(item) + ((item.r * Math.PI) / 180) * 0.4);
         // the contact shadow is what puts the head on the bunch rather than on top of it
-        ctx.shadowColor = 'rgba(38, 15, 7, 0.42)';
-        ctx.shadowBlur = 9;
-        ctx.shadowOffsetY = 5;
-        ctx.drawImage(art, -w / 2, -h / 2, w, h);
+        ctx.shadowColor = 'rgba(38, 15, 7, 0.34)';
+        ctx.shadowBlur = 7;
+        ctx.shadowOffsetY = 4;
+        ctx.drawImage(art, -hx, -hy, W, H);
     }
     ctx.restore();
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
+}
+
+/**
+ * The last stretch of stem, from where a painted cut-out ends down to the tie.
+ * A cut-out only reaches so far; this carries its stem the rest of the way, in
+ * the same green, so no stem stops in mid-air above the paper.
+ */
+function drawStemEnds(ctx: CanvasRenderingContext2D, items: Item[]) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const item of items) {
+        if (isFoliage(item.f)) continue;
+        const layer = layerFor(item);
+        if (!layer) continue;
+        const { H, W, hx, hy } = paintedBox(item, layer);
+        const lean = bloomLean(item) + ((item.r * Math.PI) / 180) * 0.4;
+        const lx = -hx + W / 2;
+        const ly = -hy + H;
+        const bx = item.x + lx * Math.cos(lean) - ly * Math.sin(lean);
+        const by = item.y + lx * Math.sin(lean) + ly * Math.cos(lean);
+        if (by > 218) continue;
+        ctx.strokeStyle = '#4d5f3f';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.quadraticCurveTo(bx + (STAGE.bindX - bx) * 0.35, by + (STAGE.bindY - by) * 0.6, STAGE.bindX, STAGE.bindY);
+        ctx.stroke();
+    }
+    ctx.restore();
 }
 
 /* ------------------------------------------------------------------- paint */
@@ -605,28 +609,19 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
         ctx.restore();
     }
 
-    // the stems only show where the bunch is still open; below that the flowers and
-    // the sheet cover them, as they do in a real bunch
-    // no stem shows between the flowers: the run is only painted where a head or a
-    // spray would cover it, so what reaches the paper is green from the flowers
+    // nothing may hang outside the bunch: every layer is clipped to the open air
+    // above the paper's lip, plus the paper itself, so a leaf can never show below
+    // the ribbon or past the edge of the sheet
     ctx.save();
-    const covered = new Path2D();
-    for (const item of items) {
-        const layer = layerFor(item);
-        if (isFoliage(item.f)) {
-            // only the base of a spray is masked: its fronds carry their own stems
-            const rad = foliageById(item.f).rad * item.s;
-            covered.ellipse(item.x, item.y, rad * 0.35, rad * 0.35, 0, 0, Math.PI * 2);
-        } else {
-            const { w, h } = headBox(item, layer?.a ?? 1);
-            // the mask stops short of the head's lower edge, where the photograph's
-            // own petals have already faded out: a stem tip there reads as a green stub
-            covered.ellipse(item.x, item.y - h * 0.06, w * 0.44, h * 0.38, 0, 0, Math.PI * 2);
-        }
+    if (wrapped) {
+        const room = new Path2D();
+        room.rect(0, 0, STAGE.w, 246);
+        const sheet = new Path2D(WRAP_PAPER);
+        room.addPath(sheet, new DOMMatrix().translate(160, 348).scale(0.78, 0.78).translate(-160, -348));
+        ctx.clip(room);
     }
-    ctx.clip(covered);
-    drawStems(ctx, items);
-    ctx.restore();
+
+    drawStemEnds(ctx, items);
 
     if (!wrapped) drawVase(ctx, comp.vessel);
 
@@ -634,6 +629,7 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
         const depth = isFoliage(item.f) ? Math.min(1, Math.max(0.76, 0.99 - (item.y - 230) / 260)) : 1;
         drawItem(ctx, item, depth, k);
     }
+    ctx.restore();
 
     if (wrapped) {
         ctx.save();

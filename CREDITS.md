@@ -18,6 +18,38 @@ anyway, so the source of every file is on record.
 Each `arr/*.jpg` is a 1080x1350 crop of the source photograph, made for this site. `love.jpg`
 serves both the landing hero and the default gift bouquet.
 
+## Painted bloom layers
+
+Every flower and green in the bouquet is a real watercolour: a plate from Pierre-Joseph
+Redouté's *Choix des plus belles fleurs* (Paris, 1827), cut from its paper to a transparent
+layer. Redouté died in 1840, so the plates are public domain everywhere; the scans are from
+the Biodiversity Heritage Library set on Wikimedia Commons. One artist painted all of them,
+which is why the bunch reads as one hand rather than a collage. Colour variants use a plate
+painted in that colour where one exists; the rest are tinted through a luminance map that
+keeps the brushwork's own light and shade.
+
+| Layer | Source | Artist | Licence |
+| --- | --- | --- | --- |
+| `src/painted/rose-red.webp` | Choix des plus belles fleurs, plate 37, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_37)_(7851431718).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/rose-yellow.webp` | Choix des plus belles fleurs, plate 62, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_62)_(7851455158).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/rose-pink.webp` | Choix des plus belles fleurs, plate 65, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_65)_(7851457454).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/rose-blush.webp` | Choix des plus belles fleurs, plate 87, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_87)_(7851475280).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/rose-ivory.webp` | Choix des plus belles fleurs, plate 122, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_122)_(7851507286).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/rose-coral.webp` | Choix des plus belles fleurs, plate 129, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_129)_(7851512182).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/peony-pink.webp` | Choix des plus belles fleurs, plate 39, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_39)_(7851434004).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/peony-ivory.webp` | Choix des plus belles fleurs, plate 22, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_22)_(7851416446).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/carnation-coral.webp` | Choix des plus belles fleurs, plate 123, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_123)_(7851508046).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/ranunculus-orange.webp` | Choix des plus belles fleurs, plate 96, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_96)_(7851483838).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/tulip-plum.webp` | Choix des plus belles fleurs, plate 10, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_10)_(7851405394).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/sunflower-yellow.webp` | Choix des plus belles fleurs, plate 30, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_30)_(7851424200).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/daisy-white.webp` | Choix des plus belles fleurs, plate 121, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_121)_(7851506402).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/hydrangea-white.webp` | Choix des plus belles fleurs, plate 49, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_49)_(7851443598).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/berries.webp` | Choix des plus belles fleurs, plate 3, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_3)_(7851398152).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/fig-leaf.webp` | Choix des plus belles fleurs, plate 42, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_42)_(7851436944).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+| `src/painted/acacia.webp` | Choix des plus belles fleurs, plate 76, https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_76)_(7851466274).jpg | Pierre-Joseph Redouté (1759-1840) | Public domain |
+
+The bouquet photographs above are still used for the occasion cards on the landing page.
+
 ## Bloom cut-outs
 
 Every flower head and spray in the bouquet builder is a real photograph, cut out of its

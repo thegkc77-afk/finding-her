@@ -26,9 +26,9 @@ function rowShape(count: number): number[] {
 /** The y of each row, the horizontal gap between flowers, and the head size. */
 function rowMetrics(rows: number) {
     if (rows <= 1) return { ys: [160], spread: 0, width: 70 };
-    if (rows === 2) return { ys: [128, 194], spread: 58, width: 78 };
-    if (rows === 3) return { ys: [100, 150, 198], spread: 50, width: 76 };
-    return { ys: [88, 128, 168, 206], spread: 45, width: 68 };
+    if (rows === 2) return { ys: [120, 186], spread: 58, width: 86 };
+    if (rows === 3) return { ys: [92, 142, 190], spread: 54, width: 88 };
+    return { ys: [84, 124, 164, 202], spread: 48, width: 78 };
 }
 
 /**
@@ -80,11 +80,11 @@ export function arrange(items: Item[], pose: Pose = 0): Item[] {
 
     // greenery: heavy left, lighter and higher right, small behind the crown
     const greenPlaces: [number, number, number, number][] = [
-        [96, 156, -44, 1.75],
-        [226, 142, 38, 1.35],
-        [160, 104, 4, 1.15],
-        [82, 120, -60, 1.25],
-        [238, 176, 54, 1.05],
+        [112, 172, -40, 0.95],
+        [212, 160, 34, 0.8],
+        [160, 116, 4, 0.6],
+        [100, 138, -56, 0.7],
+        [222, 186, 50, 0.62],
     ];
     const laidGreens = greens.map((green, i) => {
         const [x, y, r, s] = greenPlaces[i % greenPlaces.length];

@@ -1,71 +1,99 @@
-// Photographic bloom layers.
+// Painted bloom layers.
 //
-// Every head and spray here is a real photograph, cut out of its background with
-// a soft alpha edge, then placed as its own layer. Colour variants use a real
-// photograph of that colour wherever one exists; where it does not, the layer is
-// tinted through a luminance map so the photo keeps its light and shadow.
-// Sources and licences are recorded in CREDITS.md.
+// Every head here is a real watercolour: a plate from Pierre-Joseph Redouté's
+// "Choix des plus belles fleurs" (1827), cut from its paper and placed as its own
+// layer with the stem and leaves the artist painted with it. One hand, one
+// palette, one light, so the bunch reads as a painting rather than as a collage.
+// Colour variants use a plate of that colour where one exists; where it does not,
+// the layer is tinted through a luminance map so the brushwork keeps its light
+// and shade. Sources and licences are recorded in CREDITS.md.
 
-import roseIvory from '../photos/blooms/rose-ivory.webp';
-import roseWhite from '../photos/blooms/rose-white.webp';
-import roseBlush from '../photos/blooms/rose-blush.webp';
-import rosePink from '../photos/blooms/rose-pink.webp';
-import roseRed from '../photos/blooms/rose-red.webp';
-import roseCoral from '../photos/blooms/rose-coral.webp';
-import tulipRed from '../photos/blooms/tulip-red.webp';
-import tulipWhite from '../photos/blooms/tulip-white.webp';
-import tulipYellow from '../photos/blooms/tulip-yellow.webp';
-import ranCream from '../photos/blooms/ranunculus-cream.webp';
-import ranPink from '../photos/blooms/ranunculus-pink.webp';
-import peonyPink from '../photos/blooms/peony-pink.webp';
-import carnRed from '../photos/blooms/carnation-red.webp';
-import carnWhite from '../photos/blooms/carnation-white.webp';
-import hydWhite from '../photos/blooms/hydrangea-white.webp';
-import daisyWhite from '../photos/blooms/daisy-white.webp';
-import daisyPink from '../photos/blooms/daisy-pink.webp';
-import sunYellow from '../photos/blooms/sunflower-yellow.webp';
-import eucalyptus from '../photos/blooms/eucalyptus.webp';
-import ruscus from '../photos/blooms/ruscus.webp';
-import fern from '../photos/blooms/fern.webp';
+import roseRed from '../painted/rose-red.webp';
+import rosePink from '../painted/rose-pink.webp';
+import roseBlush from '../painted/rose-blush.webp';
+import roseIvory from '../painted/rose-ivory.webp';
+import roseYellow from '../painted/rose-yellow.webp';
+import rosePlum from '../painted/rose-plum.webp';
+import roseCoral from '../painted/rose-coral.webp';
+import peonyPink from '../painted/peony-pink.webp';
+import peonyIvory from '../painted/peony-ivory.webp';
+import carnationCoral from '../painted/carnation-coral.webp';
+import ranunculusOrange from '../painted/ranunculus-orange.webp';
+import tulipPlum from '../painted/tulip-plum.webp';
+import sunflowerYellow from '../painted/sunflower-yellow.webp';
+import daisyWhite from '../painted/daisy-white.webp';
+import hydrangeaWhite from '../painted/hydrangea-white.webp';
+import berries from '../painted/berries.webp';
+import figLeaf from '../painted/fig-leaf.webp';
+import acacia from '../painted/acacia.webp';
 
-/** One cut-out: the file and its width / height, so the layer keeps its true shape. */
-export type Shot = { src: string; a: number };
-const shot = (src: string, a: number): Shot => ({ src, a });
+/**
+ * One cut-out.
+ *
+ * `a` is width / height. For a bloom the rest describe where its head sits inside
+ * the cut-out, in fractions of the cut-out's height: `hx`, `hy` are the centre of
+ * the head, `hw` is the head's width. The engine uses them to hold every head at
+ * the same drawn scale and to hang the stem toward the knot.
+ */
+export type Shot = { src: string; a: number; hx?: number; hy?: number; hw?: number };
 
-/** A bloom's photographs: a default, plus any colours shot for real. */
+const shot = (src: string, a: number, hx?: number, hy?: number, hw?: number): Shot => ({ src, a, hx, hy, hw });
+
+/** A bloom's plates: a default, plus any colours painted for real. */
 export type BloomPhotos = { default: Shot; real: Record<string, Shot> };
 
 export const BLOOM_PHOTOS: Record<string, BloomPhotos> = {
     rose: {
-        default: shot(roseIvory, 0.954),
+        default: shot(rosePink, 0.7666, 0.3599, 0.1495, 0.688),
         real: {
-            ivory: shot(roseIvory, 0.954),
-            white: shot(roseWhite, 0.907),
-            blush: shot(roseBlush, 0.94),
-            pink: shot(rosePink, 0.998),
-            red: shot(roseRed, 1.145),
-            coral: shot(roseCoral, 1.407),
+            pink: shot(rosePink, 0.7666, 0.3599, 0.1495, 0.688),
+            red: shot(roseRed, 0.7101, 0.3636, 0.1694, 0.5072),
+            blush: shot(roseBlush, 0.7251, 0.3025, 0.1493, 0.6061),
+            ivory: shot(roseIvory, 0.8415, 0.5155, 0.1493, 0.6527),
+            yellow: shot(roseYellow, 0.7724, 0.312, 0.1492, 0.4651),
+            plum: shot(rosePlum, 0.7043, 0.3533, 0.1691, 0.7018),
+            coral: shot(roseCoral, 0.7006, 0.4226, 0.149, 0.5589),
         },
     },
-    peony: { default: shot(peonyPink, 0.916), real: { pink: shot(peonyPink, 0.916) } },
-    tulip: {
-        default: shot(tulipRed, 0.65),
-        real: { red: shot(tulipRed, 0.65), white: shot(tulipWhite, 0.548), yellow: shot(tulipYellow, 0.512) },
+    peony: {
+        default: shot(peonyPink, 0.738, 0.4254, 0.1694, 0.5821),
+        real: {
+            pink: shot(peonyPink, 0.738, 0.4254, 0.1694, 0.5821),
+            ivory: shot(peonyIvory, 0.7634, 0.3868, 0.1695, 0.7527),
+        },
+    },
+    carnation: {
+        default: shot(carnationCoral, 0.7071, 0.4141, 0.1695, 0.5858),
+        real: { coral: shot(carnationCoral, 0.7071, 0.4141, 0.1695, 0.5858) },
     },
     ranunculus: {
-        default: shot(ranCream, 1.059),
-        real: { ivory: shot(ranCream, 1.059), pink: shot(ranPink, 1.109) },
+        default: shot(ranunculusOrange, 0.7559, 0.3795, 0.1694, 0.7349),
+        real: { orange: shot(ranunculusOrange, 0.7559, 0.3795, 0.1694, 0.7349) },
     },
-    sunflower: { default: shot(sunYellow, 1.029), real: { yellow: shot(sunYellow, 1.029) } },
-    daisy: { default: shot(daisyWhite, 0.982), real: { white: shot(daisyWhite, 0.982), blush: shot(daisyPink, 1.074) } },
-    hydrangea: { default: shot(hydWhite, 0.759), real: { white: shot(hydWhite, 0.759) } },
-    carnation: { default: shot(carnRed, 1.033), real: { red: shot(carnRed, 1.033), white: shot(carnWhite, 0.725) } },
+    tulip: {
+        default: shot(tulipPlum, 0.5798, 0.2207, 0.1996, 0.4423),
+        real: { plum: shot(tulipPlum, 0.5798, 0.2207, 0.1996, 0.4423) },
+    },
+    sunflower: {
+        default: shot(sunflowerYellow, 0.6975, 0.3228, 0.1992, 0.6467),
+        real: { yellow: shot(sunflowerYellow, 0.6975, 0.3228, 0.1992, 0.6467) },
+    },
+    daisy: {
+        default: shot(daisyWhite, 0.7039, 0.3479, 0.1794, 0.614),
+        real: { white: shot(daisyWhite, 0.7039, 0.3479, 0.1794, 0.614) },
+    },
+    hydrangea: {
+        default: shot(hydrangeaWhite, 0.7621, 0.4592, 0.1993, 0.5895),
+        real: { white: shot(hydrangeaWhite, 0.7621, 0.4592, 0.1993, 0.5895) },
+    },
 };
 
+// The three greenery slots keep their old ids so saved bouquets still open, but
+// they are painted now: a dark berry sprig, a broad fig leaf and a fine acacia.
 export const SPRAY_PHOTOS: Record<string, Shot> = {
-    eucalyptus: shot(eucalyptus, 0.823),
-    ruscus: shot(ruscus, 0.82),
-    fern: shot(fern, 1.682),
+    ruscus: shot(berries, 0.8594),
+    eucalyptus: shot(figLeaf, 1.4267),
+    fern: shot(acacia, 0.88),
 };
 
 /** The layer to draw for a type in a colour, and whether it needs a tint. */

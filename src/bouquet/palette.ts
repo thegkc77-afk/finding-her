@@ -51,13 +51,13 @@ export const FLOWER_TYPES: FlowerType[] = [
 
 export type FoliageType = { id: string; name: string; rad: number };
 
-// Only greens we have a real photograph of: a soft-leaved eucalyptus, a dark
-// ruscus and a fine fern. Anything without a photograph would sit in the bunch as
-// drawn art next to real flowers, which reads as pasted on.
+// Three greens, painted by the same hand as the flowers: a broad fig leaf, a dark
+// berry sprig and a fine acacia. The ids are older than the art, and saved
+// bouquets still name them, so they stay.
 export const FOLIAGE_TYPES: FoliageType[] = [
-    { id: 'eucalyptus', name: 'Eucalyptus', rad: 26 },
-    { id: 'ruscus', name: 'Ruscus', rad: 26 },
-    { id: 'fern', name: 'Fern', rad: 27 },
+    { id: 'eucalyptus', name: 'Fig leaf', rad: 26 },
+    { id: 'ruscus', name: 'Berries', rad: 26 },
+    { id: 'fern', name: 'Acacia', rad: 27 },
 ];
 
 /** Greens that are no longer offered, kept so links made earlier still open. */
@@ -132,35 +132,25 @@ export function nextSpot(items: Item[]): { x: number; y: number; r: number; s: n
     };
 }
 
-/** A bouquet that shows the product on first load: mixed blooms, greenery grown out of the bunch. */
+/** A bouquet that shows the product on first load: one hand, one light, tight at the neck. */
 export const SHOWCASE: Composition = {
     vessel: 'kraft',
     ribbon: 'ruby',
     items: [
-        // greenery: every sprig is rooted at the tie, its base tucked inside the bunch,
-        // so the frond comes up from inside the paper and its tip sweeps past the edge.
-        // The left carries the mass; the right is shorter, lower and thinner.
-        { f: 'ruscus', colour: 'green', x: 130, y: 258, r: -24.0, s: 2.41 },
-        { f: 'fern', colour: 'green', x: 148, y: 254, r: -16.0, s: 1.9 },
-        { f: 'eucalyptus', colour: 'green', x: 116, y: 250, r: -66.0, s: 1.29 },
-        { f: 'ruscus', colour: 'green', x: 142, y: 268, r: -66.0, s: 0.95 },
-        { f: 'ruscus', colour: 'green', x: 185, y: 215, r: 14.0, s: 1.29 },
-        { f: 'eucalyptus', colour: 'green', x: 190, y: 220, r: 28.0, s: 0.87 },
-        // the bunch: five kinds only, in one family of red, pink and cream. Sizes and
-        // angles vary inside each row, so heads read as separate blooms with their own
-        // shadows rather than as one texture. Front row largest, back smallest.
-        { f: 'rose', colour: 'ivory', x: 126, y: 94, r: -12.0, s: 1.08 },
-        { f: 'rose', colour: 'pink', x: 193, y: 96, r: 13.0, s: 1.2 },
-        { f: 'rose', colour: 'red', x: 101, y: 124, r: -21.0, s: 1.34 },
-        { f: 'peony', colour: 'pink', x: 155, y: 118, r: 6.0, s: 1.2 },
-        { f: 'carnation', colour: 'red', x: 212, y: 128, r: 18.0, s: 1.28 },
-        { f: 'ranunculus', colour: 'pink', x: 126, y: 158, r: -15.0, s: 1.18 },
-        { f: 'rose', colour: 'red', x: 180, y: 156, r: 8.0, s: 1.38 },
-        { f: 'carnation', colour: 'red', x: 103, y: 194, r: -16.0, s: 1.3 },
-        { f: 'ranunculus', colour: 'ivory', x: 151, y: 190, r: -3.0, s: 1.22 },
-        { f: 'rose', colour: 'red', x: 199, y: 196, r: 11.0, s: 1.32 },
-        // front layer: two tips that push through the flowers, so the greenery is inside the bunch
-        { f: 'fern', colour: 'green', x: 158, y: 192, r: -10.0, s: 1.06 },
-        { f: 'eucalyptus', colour: 'green', x: 182, y: 204, r: 34.0, s: 0.78 },
+        // greenery first, so its stems start inside the paper and only the leaf tips
+        // come out past the bunch
+        { f: 'ruscus', colour: 'green', x: 126, y: 240, r: -18.0, s: 0.55 },
+        { f: 'fern', colour: 'green', x: 190, y: 232, r: 8.0, s: 0.45 },
+        // the bunch: deep colour leads, cream is only an accent, back row first
+        { f: 'rose', colour: 'red', x: 146, y: 92, r: -4.0, s: 1.35 },
+        { f: 'rose', colour: 'coral', x: 184, y: 100, r: 12.0, s: 1.3 },
+        { f: 'rose', colour: 'blush', x: 116, y: 108, r: -16.0, s: 1.25 },
+        { f: 'peony', colour: 'pink', x: 160, y: 126, r: 2.0, s: 1.4 },
+        { f: 'carnation', colour: 'coral', x: 196, y: 136, r: 16.0, s: 1.3 },
+        { f: 'rose', colour: 'pink', x: 122, y: 146, r: -12.0, s: 1.35 },
+        { f: 'rose', colour: 'red', x: 158, y: 166, r: -2.0, s: 1.35 },
+        { f: 'ranunculus', colour: 'orange', x: 192, y: 172, r: 10.0, s: 1.25 },
+        { f: 'hydrangea', colour: 'white', x: 112, y: 174, r: -14.0, s: 1.15 },
+        { f: 'rose', colour: 'yellow', x: 136, y: 194, r: -8.0, s: 1.2 },
     ],
 };
