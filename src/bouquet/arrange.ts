@@ -80,7 +80,7 @@ export function arrange(items: Item[], pose: Pose = 0): Item[] {
 
     // greenery: heavy left, lighter and higher right, small behind the crown
     const greenPlaces: [number, number, number, number][] = [
-        [112, 172, -40, 0.95],
+        [118, 166, -32, 0.86],
         [196, 142, 12, 0.62],
         [160, 116, 4, 0.6],
         [100, 138, -56, 0.7],

@@ -146,11 +146,11 @@ export const SHOWCASE: Composition = {
         { f: 'rose', colour: 'coral', x: 184, y: 100, r: 12.0, s: 1.3 },
         { f: 'rose', colour: 'blush', x: 116, y: 108, r: -16.0, s: 1.25 },
         { f: 'peony', colour: 'pink', x: 160, y: 126, r: 2.0, s: 1.4 },
-        { f: 'carnation', colour: 'coral', x: 196, y: 136, r: 16.0, s: 1.3 },
+        { f: 'rose', colour: 'yellow', x: 196, y: 136, r: 16.0, s: 1.3 },
         { f: 'rose', colour: 'pink', x: 122, y: 146, r: -12.0, s: 1.35 },
         { f: 'rose', colour: 'red', x: 158, y: 166, r: -2.0, s: 1.35 },
         { f: 'ranunculus', colour: 'orange', x: 192, y: 172, r: 10.0, s: 1.25 },
         { f: 'hydrangea', colour: 'white', x: 112, y: 174, r: -14.0, s: 1.15 },
-        { f: 'rose', colour: 'yellow', x: 136, y: 194, r: -8.0, s: 1.2 },
+        { f: 'carnation', colour: 'coral', x: 136, y: 194, r: -8.0, s: 1.2 },
     ],
 };

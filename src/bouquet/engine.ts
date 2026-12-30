@@ -476,7 +476,7 @@ function paintedBox(item: Item, layer: Layer) {
     return { H, W, hx: (layer.hx ?? 0.5) * H, hy: (layer.hy ?? 0.18) * H };
 }
 
-function drawItem(ctx: CanvasRenderingContext2D, item: Item, depth: number, scale = 1) {
+function drawItem(ctx: CanvasRenderingContext2D, item: Item, depth: number, scale = 1, trimTail = false) {
     const layer = layerFor(item);
     if (!layer) return;
     const img = image(layer.src);
@@ -517,6 +517,15 @@ function drawItem(ctx: CanvasRenderingContext2D, item: Item, depth: number, scal
         ctx.shadowColor = 'rgba(38, 15, 7, 0.34)';
         ctx.shadowBlur = 7;
         ctx.shadowOffsetY = 4;
+        if (trimTail) {
+            // a front-row head hangs over the paper, so it shows its head and a short
+            // collar of leaf and nothing else: a cut-out's stem and lower leaves would
+            // otherwise trail off the sheet and end in open background
+            const w = headBox(item, layer.a).w;
+            ctx.beginPath();
+            ctx.rect(-w * 0.85, -w * 0.85, w * 1.7, w * 1.5);
+            ctx.clip();
+        }
         ctx.drawImage(art, -hx, -hy, W, H);
     }
     ctx.restore();
@@ -575,6 +584,28 @@ function lipSky(drop: number): Path2D {
     return p;
 }
 
+/**
+ * The bunch's own outline: the paper, plus the body of the bunch. The body is the
+ * convex hull of the head centres, pushed out by half a head, so the leaves that
+ * sit between heads stay and anything that trails off past the last head, into
+ * open background, is cut.
+ */
+function bunchSilhouette(items: Item[]): Path2D {
+    const shape = new Path2D();
+    shape.addPath(new Path2D(WRAP_PAPER), new DOMMatrix().translate(160, 348).scale(0.78, 0.78).translate(-160, -348));
+
+    const heads = items.filter((item) => !isFoliage(item.f));
+    // every head keeps its own disc, so no petal is ever clipped at the outline
+    for (const head of heads) {
+        const layer = layerFor(head);
+        if (!layer) continue;
+        const disc = new Path2D();
+        disc.arc(head.x, head.y, headBox(head, layer.a).w * 0.56, 0, Math.PI * 2);
+        shape.addPath(disc);
+    }
+    return shape;
+}
+
 /** Air above the lip plus the paper itself, so nothing can show past the sheet. */
 function roomFor(drop: number): Path2D {
     const room = lipSky(drop);
@@ -622,6 +653,7 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
     // sheet where the paper will not cover it.
     ctx.save();
     ctx.clip(roomFor(0));
+    ctx.clip(bunchSilhouette(items));
     for (const item of back) {
         const depth = Math.min(1, Math.max(0.74, 0.99 - (item.y - 230) / 300));
         drawItem(ctx, item, depth, k);
@@ -652,6 +684,7 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
 
     ctx.save();
     if (wrapped) ctx.clip(roomFor(0));
+    ctx.clip(bunchSilhouette(items));
     drawStemEnds(ctx, items);
     if (!wrapped) drawVase(ctx, comp.vessel);
     for (const item of behind) {
@@ -671,6 +704,7 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
 
     ctx.save();
     if (wrapped) ctx.clip(lipSky(40));
+    ctx.clip(bunchSilhouette(items));
     for (const item of spill) drawItem(ctx, item, 1, k);
     ctx.restore();
 
