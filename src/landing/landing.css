@@ -1833,3 +1833,14 @@ body {
     white-space: nowrap;
 }
 .bq-chip.is-on { box-shadow: inset 0 0 0 2px #8d3a4e, 0 8px 18px -12px rgba(43, 20, 29, 0.6); }
+
+/* the composed bouquet keeps its own tall shape: never crop the wrap */
+.bq-app .bq-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: auto;
+    overflow: visible;
+}
+.bq-app .bq-stage { aspect-ratio: 320 / 420; }
+.bq-app .bq-stage > svg { width: 100%; height: 100%; max-height: none; }
