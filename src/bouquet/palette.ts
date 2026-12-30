@@ -145,8 +145,8 @@ export const SHOWCASE: Composition = {
         { f: 'fern', colour: 'green', x: 146, y: 258, r: -16, s: 1.7 },
         { f: 'eucalyptus', colour: 'green', x: 108, y: 254, r: -66, s: 1.15 },
         { f: 'ruscus', colour: 'green', x: 138, y: 272, r: -66, s: 0.85 },
-        { f: 'ruscus', colour: 'green', x: 198, y: 240, r: 22, s: 1.2 },
-        { f: 'eucalyptus', colour: 'green', x: 196, y: 240, r: 34, s: 0.85 },
+        { f: 'ruscus', colour: 'green', x: 190, y: 219, r: 14, s: 1.15 },
+        { f: 'eucalyptus', colour: 'green', x: 196, y: 224, r: 28, s: 0.78 },
         // the bunch: back row small, front row large and hanging over the paper lip
         { f: 'rose', colour: 'ivory', x: 118, y: 98, r: -8, s: 0.98 },
         { f: 'hydrangea', colour: 'white', x: 160, y: 92, r: 4, s: 0.94 },
