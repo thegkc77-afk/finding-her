@@ -38,7 +38,8 @@ export function Bouquet({
     const frameRef = React.useRef<HTMLDivElement | null>(null);
     const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
     const drag = React.useRef<{ index: number; dx: number; dy: number } | null>(null);
-    const [, bump] = React.useState(0);
+    // a tick that changes when a cut-out lands, so the paint effect runs again
+    const [tick, bump] = React.useState(0);
     const [shown, setShown] = React.useState(false);
 
     // paint whenever the composition changes, an image lands, or the box resizes
@@ -74,7 +75,7 @@ export function Bouquet({
             observer.disconnect();
             window.clearTimeout(fallback);
         };
-    }, [comp]);
+    }, [comp, tick]);
 
     const toStage = (clientX: number, clientY: number) => {
         const frame = frameRef.current;
