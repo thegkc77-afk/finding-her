@@ -129,6 +129,22 @@ function gradedLayer(img: HTMLImageElement, tint?: string): HTMLCanvasElement {
     shade.addColorStop(1, 'rgba(34, 16, 8, 0)');
     g.fillStyle = shade;
     g.fillRect(0, 0, w, h);
+    // one grade across every photograph: a warm lift in the mid-tones and a touch
+    // less saturation, so eight separate shots settle into a single picture
+    g.globalCompositeOperation = 'source-atop';
+    g.globalAlpha = 0.1;
+    g.fillStyle = '#f6e3c8';
+    g.fillRect(0, 0, w, h);
+    g.globalAlpha = 1;
+    // pull the loudest hues back toward the rest of the set, keeping the photograph's
+    // own light: the colour pass needs its alpha put back afterwards
+    g.globalCompositeOperation = 'saturation';
+    g.globalAlpha = 0.14;
+    g.fillStyle = '#808080';
+    g.fillRect(0, 0, w, h);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(img, 0, 0);
     g.globalCompositeOperation = 'source-over';
 
     graded.set(key, c);
@@ -157,7 +173,7 @@ function flowerColour(id: string): string {
 /** The box a bloom head occupies on the stage, and where its stem meets it. */
 function headBox(item: Item, a: number) {
     const rad = flowerById(item.f).rad;
-    const long = rad * 2.05 * item.s;
+    const long = rad * 2.2 * item.s;
     const w = a >= 1 ? long : long * a;
     const h = a >= 1 ? long / a : long;
     return { w, h, cx: item.x, cy: item.y };
@@ -484,9 +500,14 @@ function drawItem(ctx: CanvasRenderingContext2D, item: Item, depth: number, scal
     // separate sharp photograph laid on the same sheet.
     const near = Math.min(1, Math.max(0, (item.y - 88) / 132));
     const blur = (1 - near) * 1.5 * scale;
+    // the back of a real bunch sits in the shade of the front of it
+    const light = 0.88 + 0.12 * near;
+    const filters: string[] = [];
+    if (blur > 0.25) filters.push(`blur(${blur.toFixed(2)}px)`);
+    if (light < 0.995) filters.push(`brightness(${light.toFixed(3)})`);
 
     ctx.save();
-    ctx.filter = blur > 0.25 ? `blur(${blur.toFixed(2)}px)` : 'none';
+    ctx.filter = filters.length ? filters.join(' ') : 'none';
     ctx.translate(item.x, item.y);
     ctx.rotate((item.r * Math.PI) / 180);
 

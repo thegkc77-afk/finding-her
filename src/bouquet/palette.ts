@@ -139,27 +139,26 @@ export const SHOWCASE: Composition = {
     items: [
         // greenery: every sprig is rooted at the tie, its base tucked inside the bunch,
         // so the frond comes up from inside the paper and its tip sweeps past the edge.
-        // The left carries the mass; the right is shorter, lower and thinner. Nothing
-        // is mirrored, and the three lengths are all different.
+        // The left carries the mass; the right is shorter, lower and thinner.
         { f: 'ruscus', colour: 'green', x: 130, y: 258, r: -24.0, s: 2.41 },
         { f: 'fern', colour: 'green', x: 148, y: 254, r: -16.0, s: 1.9 },
         { f: 'eucalyptus', colour: 'green', x: 116, y: 250, r: -66.0, s: 1.29 },
         { f: 'ruscus', colour: 'green', x: 142, y: 268, r: -66.0, s: 0.95 },
         { f: 'ruscus', colour: 'green', x: 185, y: 215, r: 14.0, s: 1.29 },
         { f: 'eucalyptus', colour: 'green', x: 190, y: 220, r: 28.0, s: 0.87 },
-        // the bunch: back row small, front row large and hanging over the paper lip
-        { f: 'rose', colour: 'ivory', x: 125, y: 94, r: -8.0, s: 1.1 },
-        { f: 'hydrangea', colour: 'white', x: 160, y: 88, r: 4.0, s: 1.05 },
-        { f: 'rose', colour: 'blush', x: 195, y: 94, r: 8.0, s: 1.1 },
-        { f: 'rose', colour: 'red', x: 101, y: 136, r: -16.0, s: 1.25 },
-        { f: 'rose', colour: 'pink', x: 135, y: 132, r: 6.0, s: 1.23 },
-        { f: 'ranunculus', colour: 'ivory', x: 170, y: 134, r: -6.0, s: 1.14 },
-        { f: 'carnation', colour: 'red', x: 205, y: 138, r: 12.0, s: 1.21 },
-        { f: 'ranunculus', colour: 'pink', x: 116, y: 180, r: -12.0, s: 1.25 },
-        { f: 'rose', colour: 'coral', x: 153, y: 180, r: 2.0, s: 1.34 },
-        { f: 'tulip', colour: 'red', x: 190, y: 180, r: 10.0, s: 1.23 },
-        { f: 'ranunculus', colour: 'ivory', x: 135, y: 210, r: -6.0, s: 1.18 },
-        { f: 'carnation', colour: 'red', x: 177, y: 210, r: 7.0, s: 1.14 },
+        // the bunch: five kinds only, in one family of red, blush and cream, packed
+        // so each head overlaps the one behind it. Front row largest, back smallest.
+        { f: 'rose', colour: 'ivory', x: 128, y: 92, r: -8.0, s: 1.16 },
+        { f: 'rose', colour: 'pink', x: 190, y: 92, r: 9.0, s: 1.16 },
+        { f: 'rose', colour: 'red', x: 104, y: 120, r: -17.0, s: 1.32 },
+        { f: 'peony', colour: 'pink', x: 158, y: 118, r: 5.0, s: 1.32 },
+        { f: 'carnation', colour: 'red', x: 210, y: 122, r: 13.0, s: 1.26 },
+        { f: 'carnation', colour: 'red', x: 231, y: 152, r: 18.0, s: 1.14 },
+        { f: 'ranunculus', colour: 'pink', x: 128, y: 156, r: -10.0, s: 1.32 },
+        { f: 'rose', colour: 'red', x: 180, y: 158, r: 6.0, s: 1.36 },
+        { f: 'carnation', colour: 'red', x: 106, y: 192, r: -12.0, s: 1.26 },
+        { f: 'ranunculus', colour: 'ivory', x: 152, y: 192, r: -4.0, s: 1.36 },
+        { f: 'rose', colour: 'red', x: 197, y: 194, r: 8.0, s: 1.32 },
         // front layer: two tips that push through the flowers, so the greenery is inside the bunch
         { f: 'fern', colour: 'green', x: 158, y: 192, r: -10.0, s: 1.06 },
         { f: 'eucalyptus', colour: 'green', x: 182, y: 204, r: 34.0, s: 0.78 },
