@@ -619,7 +619,9 @@ export function paintBouquet(canvas: HTMLCanvasElement, comp: Composition, onRea
             covered.ellipse(item.x, item.y, rad * 0.35, rad * 0.35, 0, 0, Math.PI * 2);
         } else {
             const { w, h } = headBox(item, layer?.a ?? 1);
-            covered.ellipse(item.x, item.y, w * 0.46, h * 0.46, 0, 0, Math.PI * 2);
+            // the mask stops short of the head's lower edge, where the photograph's
+            // own petals have already faded out: a stem tip there reads as a green stub
+            covered.ellipse(item.x, item.y - h * 0.06, w * 0.44, h * 0.38, 0, 0, Math.PI * 2);
         }
     }
     ctx.clip(covered);
