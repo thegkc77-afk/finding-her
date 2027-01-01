@@ -1662,3 +1662,56 @@ body {
     color: rgba(125, 31, 61, 0.5);
     text-align: right;
 }
+
+/* ============================================================
+   RESPONSIVE PASS — builder and gift page
+   ============================================================ */
+
+/* The colour, greens, wrap and ribbon rows could not shrink, so on a
+   narrow phone the last swatch in each row was cut off with no way to
+   reach it. A flex child needs min-width:0 before it will wrap. */
+.bq-row-items { flex: 1 1 auto; min-width: 0; }
+
+/* The gift page had no border-box reset, so a 100%-wide card with padding
+   came out wider than the screen and the keepsake page scrolled sideways. */
+.fh-gift *, .fh-gift *::before, .fh-gift *::after { box-sizing: border-box; }
+
+/* Tablet: the builder is two columns from 760 rather than a stretched phone
+   with a preview taller than the screen and a fixed bar over the flowers. */
+@media (min-width: 760px) and (max-width: 879px) {
+    .bq-app {
+        max-width: 1000px;
+        padding: 26px 24px 40px;
+        padding-bottom: 40px;
+    }
+    .bq-studio { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr); gap: 30px; }
+    .bq-preview { position: sticky; top: 16px; }
+    .bq-preview-hint, .bq-line-editor { display: block; }
+    .bq-mobile-bar { display: none; }
+}
+
+/* Wide tablet and small laptop: the sheet keeps a calm gutter. */
+@media (min-width: 880px) and (max-width: 1100px) {
+    .bq-app { padding: 30px 26px 52px; }
+    .bq-studio { gap: 34px; }
+}
+
+/* A long gift link has to break rather than push the page sideways. */
+.bq-link, .bq-msg-text { overflow-wrap: anywhere; }
+
+/* Phones and small tablets: the flower strip wraps instead of scrolling
+   sideways. A swipe hid four of the eight flowers and always left a card
+   sliced at the frame edge, which read as a broken row rather than a
+   scroller. Four to a row, every flower on screen, no card clipped. */
+@media (max-width: 879px) {
+    .bq-flowers {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px 6px;
+        overflow: visible;
+        scroll-snap-type: none;
+        padding: 0 0 6px;
+    }
+    .bq-flower { flex: none; min-width: 0; }
+    .bq-flower-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
