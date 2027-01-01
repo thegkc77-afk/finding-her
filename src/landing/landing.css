@@ -1773,19 +1773,19 @@ body {
   }
 }
 
-/* occasion tiles: the photograph carries the tile */
+/* occasion tiles: the bouquet carries the tile, at the stage's own shape so
+   nothing is cropped off the art */
 .fh-occasion {
     flex-direction: column; align-items: stretch; gap: 0;
     padding: 0; overflow: hidden; position: relative;
 }
-.fh-occasion-art { width: 100%; height: 150px; min-height: 0; flex: none; display: block; }
-.fh-occasion-art img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
+.fh-occasion-art { position: relative; width: 100%; height: auto; aspect-ratio: 320 / 420; min-height: 0; flex: none; display: block; overflow: hidden; }
+/* the bouquet is painted inside a 320x420 stage with air around it; crop that air
+   and nothing else, so the art fills the tile without a single petal being cut */
+.fh-occasion-art .fh-occasion-svg { position: absolute; left: -6%; top: -11.2%; width: 112%; height: 112%; }
 .fh-occasion-text { padding: 14px 16px 18px; gap: 4px; }
 .fh-occasion-label { font-size: 15.5px; }
 .fh-occasion-arrow { position: absolute; right: 16px; bottom: 16px; margin: 0; }
-@media (max-width: 700px) {
-    .fh-occasion-art { height: 120px; }
-}
 
 /* hero photograph: on a phone it fills the column at a calm 4:5, no hard crop */
 @media (max-width: 640px) {
@@ -1890,10 +1890,9 @@ body {
     .fh-section-head { max-width: 560px; }
 }
 
-/* ---------- occasion tiles: taller art when the tile is half a tablet ---------- */
+/* ---------- occasion tiles: a little more air between the halves ---------- */
 @media (min-width: 701px) and (max-width: 960px) {
     .fh-occasion-grid { gap: 16px; }
-    .fh-occasion-art { height: 180px; }
 }
 
 /* ---------- examples: two up on a tablet, not one huge card ---------- */
